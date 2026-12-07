@@ -1,39 +1,53 @@
 'use client';
 
-import {
-  Toaster as ChakraToaster,
-  Portal,
-  Spinner,
-  Stack,
-  Toast,
-  createToaster,
-} from '@chakra-ui/react';
+import * as React from 'react';
+import Alert from '@mui/material/Alert';
+import Snackbar from '@mui/material/Snackbar';
 
-export const toaster = createToaster({
-  placement: 'bottom-end',
-  pauseOnPageIdle: true,
-});
+interface ToastOptions {
+  title?: string;
+  description?: string;
+  type?: 'error' | 'success' | 'warning' | 'info' | 'loading';
+  duration?: number;
+  action?: { label: string };
+  closable?: boolean;
+}
 
-export const Toaster = () => {
-  return (
-    <Portal>
-      <ChakraToaster toaster={toaster} insetInline={{ mdDown: '4' }}>
-        {(toast) => (
-          <Toast.Root width={{ md: 'sm' }}>
-            {toast.type === 'loading' ? (
-              <Spinner size="sm" color="blue.solid" />
-            ) : (
-              <Toast.Indicator />
-            )}
-            <Stack gap="1" flex="1" maxWidth="100%">
-              {toast.title && <Toast.Title>{toast.title}</Toast.Title>}
-              {toast.description && <Toast.Description>{toast.description}</Toast.Description>}
-            </Stack>
-            {toast.action && <Toast.ActionTrigger>{toast.action.label}</Toast.ActionTrigger>}
-            {toast.closable && <Toast.CloseTrigger />}
-          </Toast.Root>
-        )}
-      </ChakraToaster>
-    </Portal>
-  );
+let toastListener: ((toast: ToastOptions) => void) | null = null;
+
+export const toaster = {
+  create(options: ToastOptions) {
+    toastListener?.(options);
+  },
 };
+
+export function Toaster() {
+  const [toast, setToast] = React.useState<ToastOptions | null>(null);
+
+  React.useEffect(() => {
+    toastListener = setToast;
+    return () => {
+      toastListener = null;
+    };
+  }, []);
+
+  return (
+    <Snackbar
+      open={Boolean(toast)}
+      autoHideDuration={toast?.duration ?? 6000}
+      onClose={() => setToast(null)}
+      anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+    >
+      <Alert
+        severity={toast?.type === 'loading' ? 'info' : toast?.type || 'info'}
+        variant="filled"
+        onClose={toast?.closable ? () => setToast(null) : undefined}
+        sx={{ width: '100%' }}
+      >
+        {toast?.title || toast?.description || ''}
+        {toast?.title && toast?.description ? ` - ${toast.description}` : null}
+        {toast?.action ? ` (${toast.action.label})` : null}
+      </Alert>
+    </Snackbar>
+  );
+}

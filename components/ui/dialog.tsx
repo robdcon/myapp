@@ -1,49 +1,68 @@
-import { Dialog as ChakraDialog, Portal } from '@chakra-ui/react';
-import { CloseButton } from '@/components/ui/close-button';
-import * as React from 'react';
+'use client';
 
-interface DialogContentProps extends ChakraDialog.ContentProps {
-  portalled?: boolean;
-  portalRef?: React.RefObject<HTMLElement | null>;
-  backdrop?: boolean;
+import * as React from 'react';
+import MuiDialog from '@mui/material/Dialog';
+import Box from '@mui/material/Box';
+import MuiDialogActions from '@mui/material/DialogActions';
+import MuiDialogContent from '@mui/material/DialogContent';
+import MuiDialogTitle from '@mui/material/DialogTitle';
+import MuiIconButton from '@mui/material/IconButton';
+import CloseIcon from '@mui/icons-material/Close';
+
+const DialogCloseContext = React.createContext<(() => void) | undefined>(undefined);
+
+export interface DialogRootProps {
+  open?: boolean;
+  onOpenChange?: (details: { open: boolean }) => void;
+  children?: React.ReactNode;
+  size?: string;
 }
 
-export const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(
-  function DialogContent(props, ref) {
-    const { children, portalled = true, portalRef, backdrop = true, ...rest } = props;
+export function DialogRoot({ open = false, onOpenChange, children }: DialogRootProps) {
+  return (
+    <MuiDialog
+      open={open}
+      onClose={() => onOpenChange?.({ open: false })}
+      fullWidth
+      maxWidth="sm"
+    >
+      <DialogCloseContext.Provider value={() => onOpenChange?.({ open: false })}>
+        {children}
+      </DialogCloseContext.Provider>
+    </MuiDialog>
+  );
+}
 
-    return (
-      <Portal disabled={!portalled} container={portalRef}>
-        {backdrop && <ChakraDialog.Backdrop />}
-        <ChakraDialog.Positioner>
-          <ChakraDialog.Content ref={ref} {...rest} asChild={false}>
-            {children}
-          </ChakraDialog.Content>
-        </ChakraDialog.Positioner>
-      </Portal>
-    );
-  }
+export const DialogContent = Box;
+export const DialogHeader = Box;
+export const DialogTitle = MuiDialogTitle;
+export const DialogBody = MuiDialogContent;
+export const DialogFooter = MuiDialogActions;
+export const DialogDescription = ({ children }: { children?: React.ReactNode }) => (
+  <>{children}</>
+);
+export const DialogBackdrop = () => null;
+export const DialogTrigger = ({ children }: { children?: React.ReactNode }) => (
+  <>{children}</>
+);
+export const DialogActionTrigger = ({ children }: { children?: React.ReactNode }) => (
+  <>{children}</>
 );
 
 export const DialogCloseTrigger = React.forwardRef<
   HTMLButtonElement,
-  ChakraDialog.CloseTriggerProps
->(function DialogCloseTrigger(props, ref) {
+  { children?: React.ReactNode; onClick?: () => void; disabled?: boolean }
+>(function DialogCloseTrigger({ children, onClick, disabled }, ref) {
+  const closeDialog = React.useContext(DialogCloseContext);
   return (
-    <ChakraDialog.CloseTrigger position="absolute" top="2" insetEnd="2" {...props} asChild>
-      <CloseButton size="sm" ref={ref}>
-        {props.children}
-      </CloseButton>
-    </ChakraDialog.CloseTrigger>
+    <MuiIconButton
+      ref={ref}
+      aria-label="Close"
+      sx={{ position: 'absolute', right: 8, top: 8 }}
+      onClick={onClick ?? closeDialog}
+      disabled={disabled}
+    >
+      {children || <CloseIcon />}
+    </MuiIconButton>
   );
 });
-
-export const DialogRoot = ChakraDialog.Root;
-export const DialogFooter = ChakraDialog.Footer;
-export const DialogHeader = ChakraDialog.Header;
-export const DialogBody = ChakraDialog.Body;
-export const DialogBackdrop = ChakraDialog.Backdrop;
-export const DialogTitle = ChakraDialog.Title;
-export const DialogDescription = ChakraDialog.Description;
-export const DialogTrigger = ChakraDialog.Trigger;
-export const DialogActionTrigger = ChakraDialog.ActionTrigger;

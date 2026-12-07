@@ -11,7 +11,7 @@ import {
   Badge,
   Spinner,
   Button,
-} from '@chakra-ui/react';
+} from '@/components/ui/mui-compat';
 import {
   DialogRoot,
   DialogContent,

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type KeyboardEvent } from 'react';
 import {
   Box,
   Input,
@@ -10,7 +10,7 @@ import {
   Text,
   Badge,
   Spinner,
-} from '@chakra-ui/react';
+} from '@/components/ui/mui-compat';
 import {
   DialogRoot,
   DialogContent,
@@ -28,7 +28,7 @@ import {
   SelectItem,
   SelectValueText,
 } from '@/components/ui/select';
-import { createListCollection } from '@chakra-ui/react';
+import { createListCollection } from '@/components/ui/mui-compat';
 import { useQuery, useMutation } from '@apollo/client/react';
 import {
   GET_BOARD_SHARES_QUERY,
@@ -163,8 +163,8 @@ export function ShareBoardDialog({
                 <Input
                   placeholder="Enter email address"
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  onKeyDown={(e) => {
+                  onChange={(e: { target: { value: string } }) => setEmail(e.target.value)}
+                  onKeyDown={(e: KeyboardEvent<HTMLInputElement>) => {
                     if (e.key === 'Enter') {
                       handleShare();
                     }

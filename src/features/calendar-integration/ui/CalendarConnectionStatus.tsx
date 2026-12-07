@@ -10,7 +10,7 @@ import {
   VStack,
   Badge,
   Spinner,
-} from '@chakra-ui/react';
+} from '@/components/ui/mui-compat';
 import { useState } from 'react';
 
 interface CalendarConnectionStatusProps {

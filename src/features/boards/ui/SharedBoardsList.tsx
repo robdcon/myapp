@@ -1,28 +1,20 @@
 'use client';
 
 import { useQuery } from '@apollo/client/react';
-import Link from 'next/link';
-import {
-  Button,
-  Card,
-  Grid,
-  Heading,
-  Text,
-  Badge,
-  Flex,
-  Spinner,
-  Alert,
-  HStack,
-} from '@chakra-ui/react';
+import Alert from '@mui/material/Alert';
+import Box from '@mui/material/Box';
+import CircularProgress from '@mui/material/CircularProgress';
+import Typography from '@mui/material/Typography';
 import { GET_SHARED_BOARDS_QUERY } from '@/src/entities/board-share/api';
-import { BoardType } from '@/src/entities/board';
 import { PermissionLevel } from '@/src/shared/types/board-share';
+import { matchesBoardFilters, type BoardFilters } from '../model/boardFilters';
+import { BoardCard } from './BoardCard';
 
 interface SharedBoard {
   id: string;
   name: string;
   board_type: string;
-  myPermission: PermissionLevel;
+  myPermission: PermissionLevel | null;
   created_at: string;
 }
 
@@ -30,118 +22,47 @@ interface SharedBoardsData {
   sharedBoards: SharedBoard[];
 }
 
-function getBoardTypeLabel(boardType: string): string {
-  switch (boardType) {
-    case BoardType.CHECKLIST:
-      return '✓ Checklist';
-    case BoardType.NOTICE_BOARD:
-      return '📋 Notice Board';
-    case BoardType.EVENTS:
-      return '📅 Events';
-    default:
-      return boardType.replace('_', ' ');
-  }
-}
-
-function getPermissionBadge(permission: PermissionLevel) {
-  const config = {
-    [PermissionLevel.VIEW]: { label: 'Can view', color: 'gray' },
-    [PermissionLevel.EDIT]: { label: 'Can edit', color: 'blue' },
-    [PermissionLevel.ADMIN]: { label: 'Admin', color: 'purple' },
-  };
-
-  const { label, color } = config[permission] || config[PermissionLevel.VIEW];
-
-  return (
-    <Badge colorPalette={color} size="sm">
-      {label}
-    </Badge>
-  );
-}
-
-export function SharedBoardsList() {
+export function SharedBoardsList({ filters }: { filters: BoardFilters }) {
   const { loading, error, data } = useQuery<SharedBoardsData>(GET_SHARED_BOARDS_QUERY);
 
-  if (loading)
-    return (
-      <Flex justify="center" align="center" minH="200px">
-        <Spinner size="xl" colorPalette="appPrimary" />
-      </Flex>
-    );
-
+  if (loading) return <CircularProgress aria-label="Loading shared boards" size={28} />;
   if (error)
-    return (
-      <Alert.Root status="error">
-        <Alert.Indicator />
-        <Alert.Content>
-          <Alert.Title>Error loading shared boards</Alert.Title>
-          <Alert.Description>{error.message}</Alert.Description>
-        </Alert.Content>
-      </Alert.Root>
-    );
+    return <Alert severity="error">Error loading shared boards: {error.message}</Alert>;
+  if (!data) return <Alert severity="error">Shared board data is unavailable.</Alert>;
 
-  if (!data?.sharedBoards || data.sharedBoards.length === 0) {
+  const boards = data.sharedBoards.filter((board) => matchesBoardFilters(board, filters));
+  if (data.sharedBoards.length === 0) {
     return (
-      <Card.Root>
-        <Card.Body>
-          <Text fontSize="md" color="gray.500" textAlign="center" py={4}>
-            No boards have been shared with you yet.
-          </Text>
-        </Card.Body>
-      </Card.Root>
+      <Typography color="text.secondary">
+        No boards have been shared with you yet.
+      </Typography>
+    );
+  }
+  if (boards.length === 0) {
+    return (
+      <Typography color="text.secondary">No shared boards match your filters.</Typography>
     );
   }
 
   return (
-    <Grid templateColumns="repeat(auto-fill, minmax(300px, 1fr))" gap={6}>
-      {data.sharedBoards.map((board) => (
-        <Card.Root
+    <Box
+      sx={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))',
+        gap: 2,
+      }}
+    >
+      {boards.map((board) => (
+        <BoardCard
           key={board.id}
-          _hover={{
-            transform: 'translateY(-4px)',
-            shadow: 'xl',
-            borderColor: 'blue.300',
-          }}
-          transition="all 0.2s"
-          borderColor="blue.200"
-          variant="outline"
-          bg="blue.50"
-          _dark={{ bg: 'blue.950' }}
-        >
-          <Card.Body p={6}>
-            <Flex direction="column" gap={3}>
-              <HStack justify="space-between" align="flex-start">
-                <Heading size="lg" color="blue.700" _dark={{ color: 'blue.300' }}>
-                  {board.name}
-                </Heading>
-                <Badge colorPalette="blue" variant="solid" size="sm">
-                  Shared
-                </Badge>
-              </HStack>
-
-              <HStack gap={2} flexWrap="wrap">
-                <Badge colorPalette="blue" width="fit-content" variant="subtle">
-                  {getBoardTypeLabel(board.board_type)}
-                </Badge>
-                {getPermissionBadge(board.myPermission)}
-              </HStack>
-
-              <Text fontSize="xs" color="gray.500" fontWeight="medium">
-                Shared on: {new Date(board.created_at).toLocaleDateString()}
-              </Text>
-            </Flex>
-          </Card.Body>
-          <Card.Footer>
-            <Button asChild colorPalette="blue" width="full">
-              <Link href={`/boards/${board.id}`}>
-                {board.myPermission === PermissionLevel.VIEW
-                  ? 'View Board'
-                  : 'Open Board'}
-              </Link>
-            </Button>
-          </Card.Footer>
-        </Card.Root>
+          id={board.id}
+          name={board.name}
+          boardType={board.board_type}
+          createdAt={board.created_at}
+          shared
+          permission={board.myPermission}
+        />
       ))}
-    </Grid>
+    </Box>
   );
 }

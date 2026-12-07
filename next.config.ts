@@ -3,9 +3,6 @@ import { withSerwist } from '@serwist/turbopack';
 
 const nextConfig: NextConfig = {
   serverExternalPackages: ['@ericblade/quagga2', 'ndarray-pixels', 'sharp'],
-  experimental: {
-    optimizePackageImports: ['@chakra-ui/react'],
-  },
   webpack: (config, { isServer }) => {
     config.ignoreWarnings = [
       ...(config.ignoreWarnings || []),

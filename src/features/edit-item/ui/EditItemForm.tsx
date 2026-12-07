@@ -9,7 +9,7 @@ import {
   createListCollection,
   Heading,
   Field,
-} from '@chakra-ui/react';
+} from '@/components/ui/mui-compat';
 import {
   SelectRoot,
   SelectTrigger,
@@ -117,7 +117,7 @@ export function EditItemForm({
         w="90%"
         maxH="90vh"
         overflow="auto"
-        onClick={(e) => e.stopPropagation()}
+        onClick={(e: { stopPropagation: () => void }) => e.stopPropagation()}
       >
         <Box p={6} borderBottom="1px" borderColor="appSecondary.100" bg="appSecondary.50">
           <Heading size="lg" color="appSecondary.700">
@@ -134,7 +134,7 @@ export function EditItemForm({
                 </Field.Label>
                 <Input
                   value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  onChange={(e: { target: { value: string } }) => setFormData({ ...formData, name: e.target.value })}
                   placeholder="e.g., Strawberries"
                   autoFocus
                 />
@@ -144,7 +144,7 @@ export function EditItemForm({
                 <Field.Label>Details (optional)</Field.Label>
                 <Input
                   value={formData.details}
-                  onChange={(e) => setFormData({ ...formData, details: e.target.value })}
+                  onChange={(e: { target: { value: string } }) => setFormData({ ...formData, details: e.target.value })}
                   placeholder="e.g., 2 packs"
                 />
               </Field.Root>

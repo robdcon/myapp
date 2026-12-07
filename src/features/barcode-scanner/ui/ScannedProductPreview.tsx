@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
-import { Box, VStack, HStack, Text, Button, Input, Image, Badge } from '@chakra-ui/react';
+import { Box, VStack, HStack, Text, Button, Input, Image, Badge } from '@/components/ui/mui-compat';
 import {
   DialogRoot,
   DialogContent,
@@ -19,9 +19,10 @@ import {
   SelectValueText,
 } from '@/components/ui/select';
 import { Field } from '@/components/ui/field';
-import { createListCollection } from '@chakra-ui/react';
+import { createListCollection } from '@/components/ui/mui-compat';
 import { DEFAULT_CATEGORY } from '@/src/shared';
-import { LuScanLine, LuPackage } from 'react-icons/lu';
+import DocumentScanner from '@mui/icons-material/DocumentScanner';
+import Inventory2Outlined from '@mui/icons-material/Inventory2Outlined';
 import type { ProductLookupResult } from '../api/product-lookup';
 
 export interface ScannedProductPreviewProps {
@@ -115,7 +116,7 @@ export function ScannedProductPreview({
                     alignItems="center"
                     justifyContent="center"
                   >
-                    <LuPackage size={32} color="gray" />
+                    <Inventory2Outlined sx={{ fontSize: 32, color: 'text.secondary' }} />
                   </Box>
                 )}
                 <VStack align="start" gap={1} flex={1}>
@@ -153,7 +154,7 @@ export function ScannedProductPreview({
               <Input
                 placeholder="Enter item name"
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={(e: { target: { value: string } }) => setName(e.target.value)}
                 disabled={isAdding}
                 autoFocus={!productFound}
               />
@@ -163,7 +164,7 @@ export function ScannedProductPreview({
               <Input
                 placeholder="e.g., 500g, 2 pack, Brand name"
                 value={details}
-                onChange={(e) => setDetails(e.target.value)}
+                onChange={(e: { target: { value: string } }) => setDetails(e.target.value)}
                 disabled={isAdding}
               />
             </Field>
@@ -193,7 +194,7 @@ export function ScannedProductPreview({
         <DialogFooter>
           <HStack gap={2} width="100%" justifyContent="space-between">
             <Button variant="outline" onClick={onScanAnother} disabled={isAdding}>
-              <LuScanLine />
+              <DocumentScanner />
               Scan Another
             </Button>
             <HStack gap={2}>

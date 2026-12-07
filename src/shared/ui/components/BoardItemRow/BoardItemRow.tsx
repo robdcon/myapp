@@ -1,11 +1,12 @@
 'use client';
 
 import React from 'react';
-import { Box, Flex, VStack, Text, HStack, IconButton } from '@chakra-ui/react';
+import { Box, Flex, VStack, Text, HStack, IconButton } from '@/components/ui/mui-compat';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { BoardType } from '@/src/entities/board';
 import type { Item } from '@/src/entities/item';
-import { LuPen, LuTrash2  } from "react-icons/lu";
+import EditOutlined from '@mui/icons-material/EditOutlined';
+import DeleteOutlined from '@mui/icons-material/DeleteOutlined';
 
 export interface BoardItemRowProps {
   item: Item;
@@ -74,7 +75,7 @@ export const BoardItemRow = React.memo(function BoardItemRow({
 
   return (
     <Box
-      p={4}
+      p="8px 16px"
       _hover={{ bg: boardType === BoardType.CHECKLIST ? 'appPrimary.50' : 'gray.50' }}
       _active={{
         bg: boardType === BoardType.CHECKLIST ? 'appPrimary.100' : 'gray.100',
@@ -89,7 +90,7 @@ export const BoardItemRow = React.memo(function BoardItemRow({
       className="item-row"
     >
       <Flex justify="space-between" align="center">
-        <Flex align="center" gap={3} flex={1}>
+        <Flex align="center" gap="12px" flex={1}>
           {boardType === BoardType.CHECKLIST && (
             <Box
               as="span"
@@ -107,10 +108,12 @@ export const BoardItemRow = React.memo(function BoardItemRow({
               display="inline-flex"
               alignItems="center"
               cursor="pointer"
-              _focusVisible={{
-                outline: '2px solid',
-                outlineColor: 'appPrimary.500',
-                borderRadius: '2px',
+              sx={{
+                '&:focus-visible': {
+                  outline: '2px solid',
+                  outlineColor: 'primary.main',
+                  borderRadius: '2px',
+                },
               }}
             >
               <input
@@ -129,7 +132,7 @@ export const BoardItemRow = React.memo(function BoardItemRow({
               />
             </Box>
           )}
-          <VStack align="start" gap={1} flex={1}>
+          <VStack align="start" gap="4px" flex={1}>
             <Text
               fontWeight="medium"
               textDecoration={item.is_checked ? 'line-through' : 'none'}
@@ -149,9 +152,11 @@ export const BoardItemRow = React.memo(function BoardItemRow({
             )}
           </VStack>
         </Flex>
-        <HStack gap={2}>
-          <IconButton aria-label="Edit item" size="sm" variant="ghost" colorScheme="appPrimary" onClick={handleEditClick}><LuPen /></IconButton>
-          
+        <HStack gap="8px">
+          <IconButton aria-label="Edit item" size="small" onClick={handleEditClick}>
+            <EditOutlined />
+          </IconButton>
+
           {onDelete && (
             <IconButton
               data-delete-button="true"
@@ -162,7 +167,7 @@ export const BoardItemRow = React.memo(function BoardItemRow({
               colorPalette="red"
               _hover={{ bg: 'red.50' }}
             >
-              <LuTrash2 />
+              <DeleteOutlined />
             </IconButton>
           )}
         </HStack>

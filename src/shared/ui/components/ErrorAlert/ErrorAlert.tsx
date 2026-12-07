@@ -1,6 +1,6 @@
 'use client';
 
-import { Alert, Box, Button } from '@chakra-ui/react';
+import { Alert, Box, Button } from '@/components/ui/mui-compat';
 import { useState } from 'react';
 
 interface ErrorAlertProps {

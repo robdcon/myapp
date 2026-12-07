@@ -1,28 +1,33 @@
-import { Field as ChakraField } from '@chakra-ui/react';
-import * as React from 'react';
+'use client';
 
-export interface FieldProps extends Omit<ChakraField.RootProps, 'label'> {
+import * as React from 'react';
+import FormControl from '@mui/material/FormControl';
+import FormHelperText from '@mui/material/FormHelperText';
+import FormLabel from '@mui/material/FormLabel';
+
+export interface FieldProps {
   label?: React.ReactNode;
   helperText?: React.ReactNode;
   errorText?: React.ReactNode;
   optionalText?: React.ReactNode;
+  required?: boolean;
+  children?: React.ReactNode;
 }
 
 export const Field = React.forwardRef<HTMLDivElement, FieldProps>(
-  function Field(props, ref) {
-    const { label, children, helperText, errorText, optionalText, ...rest } = props;
+  function Field({ label, children, helperText, errorText, optionalText, required }, ref) {
     return (
-      <ChakraField.Root ref={ref} {...rest}>
+      <FormControl ref={ref} fullWidth required={required} sx={{ mb: 2 }}>
         {label && (
-          <ChakraField.Label>
+          <FormLabel sx={{ mb: 0.75 }}>
             {label}
-            <ChakraField.RequiredIndicator fallback={optionalText} />
-          </ChakraField.Label>
+            {optionalText ? ` (${optionalText})` : null}
+          </FormLabel>
         )}
         {children}
-        {helperText && <ChakraField.HelperText>{helperText}</ChakraField.HelperText>}
-        {errorText && <ChakraField.ErrorText>{errorText}</ChakraField.ErrorText>}
-      </ChakraField.Root>
+        {helperText && <FormHelperText>{helperText}</FormHelperText>}
+        {errorText && <FormHelperText error>{errorText}</FormHelperText>}
+      </FormControl>
     );
   }
 );
