@@ -1,120 +1,51 @@
 'use client';
 
 import { useQuery } from '@apollo/client/react';
-import Link from 'next/link';
-import {
-  Box,
-  Button,
-  Card,
-  Grid,
-  Heading,
-  Text,
-  Badge,
-  Flex,
-  Spinner,
-  Alert,
-} from '@chakra-ui/react';
+import Alert from '@mui/material/Alert';
+import Box from '@mui/material/Box';
+import CircularProgress from '@mui/material/CircularProgress';
+import Typography from '@mui/material/Typography';
 import { MY_BOARDS_QUERY } from '../../api/queries';
-import { MyBoardsData } from '../../model/types';
-import { BoardType } from '@/src/entities/board';
-import { CreateBoardButton } from '../CreateBoardButton';
-import { useRouter } from 'next/navigation';
+import type { MyBoardsData } from '../../model/types';
+import { matchesBoardFilters, type BoardFilters } from '../../model/boardFilters';
+import { BoardCard } from '../BoardCard';
 
-function getBoardTypeLabel(boardType: string): string {
-  switch (boardType) {
-    case BoardType.CHECKLIST:
-      return '✓ Checklist';
-    case BoardType.NOTICE_BOARD:
-      return '📋 Notice Board';
-    case BoardType.EVENTS:
-      return '📅 Events';
-    default:
-      return boardType.replace('_', ' ');
-  }
-}
-
-export default function BoardList() {
+export default function BoardList({ filters }: { filters: BoardFilters }) {
   const { loading, error, data } = useQuery<MyBoardsData>(MY_BOARDS_QUERY);
-  console.log(data, error);
-  
-  const router = useRouter();
 
-  const handleBoardCreated = (boardId: string) => {
-    // Navigate to the newly created board
-    router.push(`/boards/${boardId}`);
-  };
+  if (loading) return <CircularProgress aria-label="Loading your boards" size={28} />;
+  if (error) return <Alert severity="error">Error loading boards: {error.message}</Alert>;
+  if (!data) return <Alert severity="error">Board data is unavailable.</Alert>;
 
-  if (loading)
+  const boards = data.myBoards.filter((board) => matchesBoardFilters(board, filters));
+  if (data.myBoards.length === 0) {
     return (
-      <Flex justify="center" align="center" minH="200px">
-        <Spinner size="xl" colorPalette="darkCyan" />
-      </Flex>
+      <Typography color="text.secondary">
+        No boards yet. Create your first board to get started.
+      </Typography>
     );
-
-  if (error)
-    return (
-      <Alert.Root status="error">
-        <Alert.Indicator />
-        <Alert.Content>
-          <Alert.Title>Error loading boards</Alert.Title>
-          <Alert.Description>{error.message}</Alert.Description>
-        </Alert.Content>
-      </Alert.Root>
-    );
+  }
+  if (boards.length === 0) {
+    return <Typography color="text.secondary">No boards match your filters.</Typography>;
+  }
 
   return (
-    <Box>
-      <Flex justify="space-between" align="center" mb={6}>
-        <Heading size="2xl" color="appPrimary.700">
-          My Boards
-        </Heading>
-        <CreateBoardButton onBoardCreated={handleBoardCreated} size="lg" />
-      </Flex>
-
-      {data?.myBoards.length === 0 ? (
-        <Card.Root>
-          <Card.Body>
-            <Text fontSize="lg" color="gray.600">
-              No boards yet. Create your first board!
-            </Text>
-          </Card.Body>
-        </Card.Root>
-      ) : (
-        <Grid templateColumns="repeat(auto-fill, minmax(300px, 1fr))" gap={6}>
-          {data?.myBoards.map((board) => (
-            <Card.Root
-              key={board.id}
-              _hover={{
-                transform: 'translateY(-4px)',
-                shadow: 'xl',
-                borderColor: 'appPrimary.300',
-              }}
-              transition="all 0.2s"
-              borderColor="appPrimary.200"
-              variant="outline"
-            >
-              <Card.Body p={6}>
-                <Flex direction="column" gap={4}>
-                  <Heading size="lg" color="appPrimary.700">
-                    {board.name}
-                  </Heading>
-                  <Badge colorPalette="appPrimary" width="fit-content" variant="subtle">
-                    {getBoardTypeLabel(board.board_type)}
-                  </Badge>
-                  <Text fontSize="sm" color="gray.500" fontWeight="medium">
-                    Created: {new Date(board.created_at).toLocaleDateString()}
-                  </Text>
-                </Flex>
-              </Card.Body>
-              <Card.Footer>
-                <Button asChild colorPalette="appPrimary" width="full">
-                  <Link href={`/boards/${board.id}`}>View Board</Link>
-                </Button>
-              </Card.Footer>
-            </Card.Root>
-          ))}
-        </Grid>
-      )}
+    <Box
+      sx={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))',
+        gap: 2,
+      }}
+    >
+      {boards.map((board) => (
+        <BoardCard
+          key={board.id}
+          id={board.id}
+          name={board.name}
+          boardType={board.board_type}
+          createdAt={board.created_at}
+        />
+      ))}
     </Box>
   );
 }

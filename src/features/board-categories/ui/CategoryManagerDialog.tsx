@@ -12,7 +12,7 @@ import {
   Input,
   Text,
   VStack,
-} from '@chakra-ui/react';
+} from '@/components/ui/mui-compat';
 import {
   CREATE_CATEGORY_MUTATION,
   DELETE_CATEGORY_MUTATION,
@@ -29,7 +29,8 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { toaster } from '@/components/ui/toaster';
-import { LuPlus, LuTrash2 } from 'react-icons/lu';
+import Add from '@mui/icons-material/Add';
+import DeleteOutlined from '@mui/icons-material/DeleteOutlined';
 
 interface CategoryManagerDialogProps {
   boardId: string;
@@ -146,7 +147,7 @@ export function CategoryManagerDialog({
                     <HStack>
                       <Input
                         value={name}
-                        onChange={(event) => setName(event.target.value)}
+                        onChange={(event: { target: { value: string } }) => setName(event.target.value)}
                         placeholder="e.g. Garden supplies"
                         maxLength={50}
                         aria-describedby="category-name-limit"
@@ -157,7 +158,7 @@ export function CategoryManagerDialog({
                         loading={isCreating}
                         disabled={!name.trim()}
                       >
-                        <LuPlus />
+                        <Add />
                         Add
                       </Button>
                     </HStack>
@@ -187,7 +188,7 @@ export function CategoryManagerDialog({
                       disabled={category.active_item_count > 0}
                       onClick={() => setCategoryToDelete(category)}
                     >
-                      <LuTrash2 />
+                      <DeleteOutlined />
                     </IconButton>
                   </HStack>
                 ))}

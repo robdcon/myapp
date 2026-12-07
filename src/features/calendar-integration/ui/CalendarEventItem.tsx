@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Box, Flex, VStack, HStack, Text, Badge, Button } from '@chakra-ui/react';
+import { Box, Flex, VStack, HStack, Text, Badge, Button } from '@/components/ui/mui-compat';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import type { Item } from '@/src/entities/item';
 

@@ -2,23 +2,20 @@
 
 import { useQuery, useMutation } from '@apollo/client/react';
 import { useState, useRef, useCallback, useMemo } from 'react';
-import Link from 'next/link';
-import {
-  Box,
-  Container,
-  Heading,
-  Text,
-  Button,
-  Flex,
-  VStack,
-  HStack,
-  Badge,
-  Card,
-  Spinner,
-  Alert,
-  IconButton,
-  Progress,
-} from '@chakra-ui/react';
+import AddIcon from '@mui/icons-material/Add';
+import ShareOutlinedIcon from '@mui/icons-material/ShareOutlined';
+import Alert from '@mui/material/Alert';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import Card from '@mui/material/Card';
+import Chip from '@mui/material/Chip';
+import CircularProgress from '@mui/material/CircularProgress';
+import Container from '@mui/material/Container';
+import IconButton from '@mui/material/IconButton';
+import LinearProgress from '@mui/material/LinearProgress';
+import Paper from '@mui/material/Paper';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
 import {
   GET_BOARD_QUERY,
   BoardType,
@@ -37,7 +34,8 @@ import { useToggleItemCheck } from '@/src/features/toggle-item-check';
 import { useDeleteItem } from '@/src/features/delete-item';
 import { BarcodeScannerModal, ScanButton } from '@/src/features/barcode-scanner';
 import { useCreateItem } from '@/src/features/create-item';
-import { StickyFooter, BoardItemRow, ErrorBoundary } from '@/src/shared';
+import { BoardItemRow, ErrorBoundary } from '@/src/shared';
+import { PageHeader } from '@/src/shared/ui';
 import type { Item } from '@/src/entities/item';
 import type { BoardViewerWidgetProps } from '../model/types';
 import { UncheckedItemsList } from '@/src/features/display-list-summary';
@@ -228,132 +226,88 @@ export function BoardViewer({ boardId }: Readonly<BoardViewerWidgetProps>) {
 
   if (loading) {
     return (
-      <Flex justify="center" align="center" minH="400px">
-        <Spinner size="xl" colorPalette="appPrimary" />
-      </Flex>
+      <Box sx={{ display: 'flex', justifyContent: 'center', py: 12 }}>
+        <CircularProgress aria-label="Loading board" />
+      </Box>
     );
   }
 
-  if (error) {
+  if (error || !board) {
     return (
-      <Container maxW="container.lg" py={8}>
-        <Alert.Root status="error">
-          <Alert.Indicator />
-          <Alert.Content>
-            <Alert.Title>Error loading board</Alert.Title>
-            <Alert.Description>{error.message}</Alert.Description>
-          </Alert.Content>
-        </Alert.Root>
+      <Container maxWidth="lg" sx={{ py: 4 }}>
+        <Alert severity="error">
+          Error loading board: {error?.message ?? 'Board data is unavailable.'}
+        </Alert>
       </Container>
     );
   }
 
   return (
     <ErrorBoundary>
-      <Box minH="100vh" bg="gray.50" pb={24} className="board-viewer">
-        <Container maxW="container.lg" py={8}>
-          {/* Header */}
-          <VStack align="stretch" gap={6} mb={8}>
-            <Button asChild variant="ghost" size="sm" width="fit-content">
-              <Link href="/">
-                <svg
-                  className="w-4 h-4 mr-2"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M15 19l-7-7 7-7"
-                  />
-                </svg>
-                Back to boards
-              </Link>
-            </Button>
-
-            {/* Board Info */}
-            <Box>
-              <HStack justify="space-between" align="flex-start" mb={3}>
-                <Heading size="4xl" color="appPrimary.800">
-                  {board?.name}
-                </Heading>
-
-                <HStack>
-                  {board?.canEdit && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setIsCategoryManagerOpen(true)}
-                    >
-                      Settings
-                    </Button>
-                  )}
+      <Box className="board-viewer">
+        <Container maxWidth="lg" sx={{ py: { xs: 3, md: 5 } }}>
+          <PageHeader
+            title={board.name}
+            description={board.description}
+            breadcrumbs={[{ label: 'My boards', href: '/' }, { label: board.name }]}
+            actions={
+              <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap' }}>
+                {board.canEdit && (
                   <Button
-                    colorPalette="appPrimary"
-                    size="sm"
-                    onClick={() => setIsShareDialogOpen(true)}
+                    variant="outlined"
+                    onClick={() => setIsCategoryManagerOpen(true)}
                   >
-                    <svg
-                      className="w-4 h-4 mr-2"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"
-                      />
-                    </svg>
-                    Share
+                    Settings
                   </Button>
-                </HStack>
-              </HStack>
-
-              {board?.description && (
-                <Text fontSize="lg" color="gray.600" mb={4}>
-                  {board.description}
-                </Text>
-              )}
-
-              <HStack gap={3}>
-                <Badge colorPalette="appPrimary" size="lg">
-                  {board?.board_type === BoardType.CHECKLIST && '✓ Checklist'}
-                  {board?.board_type === BoardType.NOTICE_BOARD && '📋 Notice Board'}
-                  {board?.board_type === BoardType.EVENTS && '📅 Events'}
-                </Badge>
-
-                {board?.board_type === BoardType.CHECKLIST && totalCount > 0 && (
-                  <HStack gap={3} align="center">
-                    <Text fontSize="sm" color="gray.600">
-                      {checkedCount} / {totalCount} completed
-                    </Text>
-                    <Progress.Root
-                      value={(checkedCount / totalCount) * 100}
-                      size="sm"
-                      colorPalette="appPrimary"
-                      width="120px"
-                      borderRadius="full"
-                    >
-                      <Progress.Track borderRadius="full">
-                        <Progress.Range />
-                      </Progress.Track>
-                    </Progress.Root>
-                  </HStack>
                 )}
-              </HStack>
-            </Box>
-          </VStack>
+                <Button
+                  variant="contained"
+                  startIcon={<ShareOutlinedIcon />}
+                  onClick={() => setIsShareDialogOpen(true)}
+                >
+                  Share
+                </Button>
+              </Stack>
+            }
+          />
+          <Stack
+            direction="row"
+            spacing={2}
+            useFlexGap
+            sx={{ alignItems: 'center', flexWrap: 'wrap', mb: 3 }}
+          >
+            <Chip
+              color="primary"
+              variant="outlined"
+              label={
+                board.board_type === BoardType.CHECKLIST
+                  ? 'Checklist'
+                  : board.board_type === BoardType.NOTICE_BOARD
+                    ? 'Notice board'
+                    : 'Events'
+              }
+            />
+            {board.board_type === BoardType.CHECKLIST && totalCount > 0 && (
+              <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
+                <Typography variant="body2" color="text.secondary">
+                  {checkedCount} / {totalCount} completed
+                </Typography>
+                <LinearProgress
+                  variant="determinate"
+                  value={(checkedCount / totalCount) * 100}
+                  aria-label="Checklist progress"
+                  sx={{ width: 120, height: 6, borderRadius: 3 }}
+                />
+              </Stack>
+            )}
+          </Stack>
 
           {/* Calendar Integration for EVENTS boards */}
           {board?.board_type === BoardType.EVENTS && (
-            <Box mb={6}>
+            <Box sx={{ mb: 3 }}>
               {!calendarLoading && !calendarData?.calendarSyncStatus?.isConnected ? (
-                <Card.Root p={6} bg="blue.50" borderColor="blue.200" borderWidth="1px">
-                  <VStack gap={4}>
+                <Card variant="outlined" sx={{ p: 3 }}>
+                  <Stack spacing={2}>
                     <ConnectCalendarButton
                       boardId={boardId}
                       onConnectionSuccess={() => {
@@ -361,8 +315,8 @@ export function BoardViewer({ boardId }: Readonly<BoardViewerWidgetProps>) {
                         refetchCalendarStatus();
                       }}
                     />
-                  </VStack>
-                </Card.Root>
+                  </Stack>
+                </Card>
               ) : (
                 calendarData?.calendarSyncStatus?.isConnected && (
                   <CalendarConnectionStatus
@@ -402,61 +356,35 @@ export function BoardViewer({ boardId }: Readonly<BoardViewerWidgetProps>) {
           {/* Sticky Category Navigation */}
           {categoryEntries.length > 0 && (
             <Box
-              position="sticky"
-              top="0"
-              zIndex="sticky"
-              bg="white"
-              borderBottom="2px"
-              borderColor="appPrimary.200"
-              py={3}
-              mb={6}
-              shadow="sm"
+              component="nav"
+              aria-label="Board categories"
+              sx={{
+                position: 'sticky',
+                top: { xs: 56, sm: 64 },
+                zIndex: (theme) => theme.zIndex.appBar - 1,
+                bgcolor: 'background.default',
+                borderBottom: 1,
+                borderColor: 'divider',
+                py: 1.5,
+                mb: 3,
+              }}
             >
-              <HStack
-                gap={2}
-                overflowX="auto"
-                css={{
-                  '&::-webkit-scrollbar': {
-                    height: '6px',
-                  },
-                  '&::-webkit-scrollbar-track': {
-                    background: 'gray.100',
-                  },
-                  '&::-webkit-scrollbar-thumb': {
-                    background: 'var(--chakra-colors-app-primary-500)',
-                    borderRadius: '3px',
-                  },
-                  '&::-webkit-scrollbar-thumb:hover': {
-                    background: 'var(--chakra-colors-app-primary-600)',
-                  },
-                }}
-              >
+              <Stack direction="row" spacing={1} sx={{ overflowX: 'auto', pb: 0.5 }}>
                 {categoryEntries.map(([category, categoryItems]) => (
                   <Button
                     key={category}
                     onClick={() => scrollToCategory(category)}
-                    size="sm"
-                    variant={highlightedCategory === category ? 'solid' : 'outline'}
-                    colorPalette="appPrimary"
-                    flexShrink={0}
-                    fontWeight="medium"
+                    size="small"
+                    variant={highlightedCategory === category ? 'contained' : 'outlined'}
+                    sx={{ flexShrink: 0, whiteSpace: 'nowrap' }}
                   >
                     {category === ItemEntity.UNCATEGORIZED_CATEGORY_KEY
                       ? ItemEntity.UNCATEGORIZED_CATEGORY_LABEL
-                      : category}
-                    <Badge
-                      ml={2}
-                      colorPalette={
-                        highlightedCategory === category ? 'white' : 'appPrimary'
-                      }
-                      variant="subtle"
-                      fontSize="xs"
-                    >
-                      {categoryItems.length}
-                    </Badge>
+                      : category}{' '}
+                    ({categoryItems.length})
                   </Button>
                 ))}
-              </HStack>
+              </Stack>
             </Box>
           )}
 
@@ -491,76 +419,58 @@ export function BoardViewer({ boardId }: Readonly<BoardViewerWidgetProps>) {
 
           {/* Items by Category */}
           {categoryEntries.length === 0 ? (
-            <Card.Root>
-              <Card.Body textAlign="center" py={12}>
-                <Text color="gray.500" fontSize="lg" mb={4} fontWeight="medium">
-                  No items yet. Start adding items to your board!
-                </Text>
-              </Card.Body>
-            </Card.Root>
+            <Card variant="outlined" sx={{ p: 6, textAlign: 'center' }}>
+              <Typography color="text.secondary">
+                No items yet. Start adding items to your board!
+              </Typography>
+            </Card>
           ) : (
-            <VStack align="stretch" gap={6}>
+            <Stack spacing={3}>
               <UncheckedItemsList boardId={boardId} categories={categoryOptions} />
               {categoryEntries.map(([category, categoryItems]) => (
-                <Card.Root
+                <Card
                   key={category}
                   ref={(el) => {
                     categoryRefs.current[category] = el;
                   }}
-                  variant="outline"
-                  borderColor={
-                    highlightedCategory === category ? 'appPrimary.400' : 'appPrimary.200'
-                  }
-                  borderWidth={highlightedCategory === category ? '3px' : '1px'}
-                  _hover={{
-                    shadow: 'lg',
-                    transform: 'translateY(-2px)',
-                    borderColor: 'appPrimary.300',
+                  variant="outlined"
+                  sx={{
+                    borderColor:
+                      highlightedCategory === category ? 'primary.main' : 'divider',
                   }}
-                  transition="all 0.3s ease"
-                  bg={highlightedCategory === category ? 'appPrimary.50' : 'white'}
                 >
-                  <Card.Header
-                    bg="appPrimary.50"
-                    borderBottom="1px"
-                    borderColor="appPrimary.100"
-                  >
-                    <Flex justify="space-between" align="center">
-                      <Heading size="lg" color="appPrimary.700">
+                  <Box sx={{ p: 2, borderBottom: 1, borderColor: 'divider' }}>
+                    <Stack
+                      direction="row"
+                      sx={{
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        gap: 1,
+                      }}
+                    >
+                      <Typography
+                        component="h2"
+                        variant="h6"
+                        sx={{ fontWeight: 700, overflowWrap: 'anywhere' }}
+                      >
                         {category === ItemEntity.UNCATEGORIZED_CATEGORY_KEY
                           ? ItemEntity.UNCATEGORIZED_CATEGORY_LABEL
                           : category}
-                      </Heading>
+                      </Typography>
                       <IconButton
                         onClick={() => handleQuickAdd(category)}
-                        variant="ghost"
-                        colorPalette="appPrimary"
                         aria-label={`Add item to ${category}`}
-                        size="sm"
+                        size="small"
+                        color="primary"
                       >
-                        <svg
-                          className="w-5 h-5"
-                          fill="none"
-                          stroke="currentColor"
-                          viewBox="0 0 24 24"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M12 4v16m8-8H4"
-                          />
-                        </svg>
+                        <AddIcon />
                       </IconButton>
-                    </Flex>
-                  </Card.Header>
+                    </Stack>
+                  </Box>
 
-                  <Card.Body p={0} className="BoardItems">
-                    <VStack
-                      align="stretch"
-                      gap={0}
-                      divideY="1px"
-                      divideColor="appPrimary.100"
+                  <Box className="BoardItems">
+                    <Stack
+                      divider={<Box sx={{ borderBottom: 1, borderColor: 'divider' }} />}
                     >
                       {categoryItems.map((item: Item) => {
                         // Render CalendarEventItem for items with google_event_id
@@ -588,59 +498,85 @@ export function BoardViewer({ boardId }: Readonly<BoardViewerWidgetProps>) {
                           />
                         );
                       })}
-                    </VStack>
+                    </Stack>
                     {categoryItems.length === 0 && (
-                      <Text color="gray.500" fontSize="sm" textAlign="center" py={6}>
+                      <Typography
+                        variant="body2"
+                        color="text.secondary"
+                        sx={{ textAlign: 'center', py: 3 }}
+                      >
                         No items in this category yet.
-                      </Text>
+                      </Typography>
                     )}
-                  </Card.Body>
-                </Card.Root>
+                  </Box>
+                </Card>
               ))}
-            </VStack>
+            </Stack>
           )}
         </Container>
 
-        {/* Sticky Footer */}
-        <StickyFooter>
-          <Flex justify="space-between" align="center">
-            <HStack gap={2}>
-              <Button
-                onClick={() => (isAddingItem ? handleCloseAddForm() : handleQuickAdd())}
-                colorPalette="appPrimary"
-                size="lg"
-              >
-                {isAddingItem ? 'Cancel' : 'Add Item'}
-              </Button>
+        <Paper
+          component="footer"
+          square
+          elevation={3}
+          sx={{
+            position: 'sticky',
+            bottom: 0,
+            zIndex: (theme) => theme.zIndex.appBar - 2,
+            py: 1.5,
+            borderTop: 1,
+            borderColor: 'divider',
+          }}
+        >
+          <Container maxWidth="lg">
+            <Stack
+              direction="row"
+              useFlexGap
+              sx={{
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                flexWrap: 'wrap',
+                gap: 1,
+              }}
+            >
+              <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+                <Button
+                  onClick={() => (isAddingItem ? handleCloseAddForm() : handleQuickAdd())}
+                  variant="contained"
+                  startIcon={<AddIcon />}
+                >
+                  {isAddingItem ? 'Cancel' : 'Add Item'}
+                </Button>
 
-              {/* Barcode Scanner - only for CHECKLIST boards */}
+                {/* Barcode Scanner - only for CHECKLIST boards */}
+                {board?.board_type === BoardType.CHECKLIST && (
+                  <ScanButton
+                    onClick={() => setIsScannerOpen(true)}
+                    disabled={isAddingItem}
+                  />
+                )}
+
+                {board && (
+                  <CategoryManagerDialog
+                    boardId={boardId}
+                    categories={board.categories ?? []}
+                    open={isCategoryManagerOpen}
+                    onClose={() => setIsCategoryManagerOpen(false)}
+                  />
+                )}
+              </Stack>
+
               {board?.board_type === BoardType.CHECKLIST && (
-                <ScanButton
-                  onClick={() => setIsScannerOpen(true)}
-                  disabled={isAddingItem}
+                <BulkItemActions
+                  hasCheckedItems={hasCheckedItems}
+                  hasUncheckedItems={hasUncheckedItems}
+                  onCheckAll={checkAllItems}
+                  onUncheckAll={uncheckAllItems}
                 />
               )}
-
-              {board && (
-                <CategoryManagerDialog
-                  boardId={boardId}
-                  categories={board.categories ?? []}
-                  open={isCategoryManagerOpen}
-                  onClose={() => setIsCategoryManagerOpen(false)}
-                />
-              )}
-            </HStack>
-
-            {board?.board_type === BoardType.CHECKLIST && (
-              <BulkItemActions
-                hasCheckedItems={hasCheckedItems}
-                hasUncheckedItems={hasUncheckedItems}
-                onCheckAll={checkAllItems}
-                onUncheckAll={uncheckAllItems}
-              />
-            )}
-          </Flex>
-        </StickyFooter>
+            </Stack>
+          </Container>
+        </Paper>
 
         {/* Barcode Scanner Modal */}
         {board?.board_type === BoardType.CHECKLIST && (

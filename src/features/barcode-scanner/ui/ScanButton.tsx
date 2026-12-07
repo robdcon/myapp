@@ -1,8 +1,8 @@
 'use client';
 
-import { IconButton } from '@chakra-ui/react';
+import { IconButton } from '@/components/ui/mui-compat';
 import { Tooltip } from '@/components/ui/tooltip';
-import { LuScanBarcode } from 'react-icons/lu';
+import QrCodeScanner from '@mui/icons-material/QrCodeScanner';
 
 export interface ScanButtonProps {
   onClick: () => void;
@@ -20,7 +20,7 @@ export function ScanButton({ onClick, disabled = false }: ScanButtonProps) {
         variant="outline"
         size="md"
       >
-        <LuScanBarcode size={20} />
+        <QrCodeScanner />
       </IconButton>
     </Tooltip>
   );

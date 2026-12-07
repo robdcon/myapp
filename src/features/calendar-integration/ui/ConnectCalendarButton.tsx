@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Button } from '@chakra-ui/react';
+import { Button } from '@/components/ui/mui-compat';
 import { toaster } from '@/components/ui/toaster';
 
 interface ConnectCalendarButtonProps {

@@ -1,7 +1,7 @@
 'use client';
 
 import { Component, type ReactNode, type ErrorInfo } from 'react';
-import { Alert, Button, VStack, Text } from '@chakra-ui/react';
+import { Alert, Button, VStack, Text } from '@/components/ui/mui-compat';
 
 interface ErrorBoundaryProps {
   /** Optional custom fallback UI rendered when an error is caught */

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useDisplayUncheckedItems } from '../api/display-unchecked-items';
-import { Box, Heading, VStack, Text, Card, Spinner } from '@chakra-ui/react';
+import { Box, Heading, VStack, Text, Card, Spinner } from '@/components/ui/mui-compat';
 import { useToggleItemCheck } from '@/src/features/toggle-item-check';
 import { useDeleteItem } from '@/src/features/delete-item';
 import { BoardItemRow } from '@/src/shared';

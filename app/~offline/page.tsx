@@ -1,4 +1,4 @@
-import { Box, Container, Heading, Text, VStack } from '@chakra-ui/react';
+import { Box, Container, Heading, Text, VStack } from '@/components/ui/mui-compat';
 
 // Precached and served by Serwist as the offline fallback for failed
 // document navigations (see docs/adr/0001-pwa-conversion-mvp-scope.md).

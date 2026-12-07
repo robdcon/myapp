@@ -1,6 +1,6 @@
 'use client';
 
-import { Button } from '@chakra-ui/react';
+import MuiButton from '@mui/material/Button';
 import {
   DialogRoot,
   DialogContent,
@@ -44,18 +44,22 @@ export function ConfirmDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
-          <DialogCloseTrigger />
+          <DialogCloseTrigger onClick={onClose} />
         </DialogHeader>
 
         <DialogBody>{message}</DialogBody>
 
         <DialogFooter>
-          <Button variant="outline" onClick={onClose} disabled={isLoading}>
+          <MuiButton variant="outlined" onClick={onClose} disabled={isLoading}>
             {cancelText}
-          </Button>
-          <Button colorPalette={confirmColorPalette} onClick={handleConfirm} loading={isLoading}>
+          </MuiButton>
+          <MuiButton
+            color={confirmColorPalette === 'red' ? 'error' : 'primary'}
+            onClick={handleConfirm}
+            disabled={isLoading}
+          >
             {confirmText}
-          </Button>
+          </MuiButton>
         </DialogFooter>
       </DialogContent>
     </DialogRoot>

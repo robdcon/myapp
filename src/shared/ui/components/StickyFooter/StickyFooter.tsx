@@ -1,6 +1,6 @@
 'use client';
 
-import { Box, Container } from '@chakra-ui/react';
+import { Box, Container } from '@/components/ui/mui-compat';
 
 export interface StickyFooterProps {
   children: React.ReactNode;

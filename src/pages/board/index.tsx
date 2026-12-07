@@ -1,6 +1,7 @@
 import { auth0 } from '@/src/shared/lib/auth0';
 import { redirect } from 'next/navigation';
 import { BoardViewer } from '@/src/widgets/board-viewer';
+import { DashboardShell } from '@/src/widgets/dashboard-shell';
 
 export async function BoardPage({
   params,
@@ -14,8 +15,8 @@ export async function BoardPage({
   const { id } = await params;
 
   return (
-    <main>
+    <DashboardShell>
       <BoardViewer boardId={id} />
-    </main>
+    </DashboardShell>
   );
 }

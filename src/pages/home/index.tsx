@@ -1,15 +1,15 @@
 import { auth0 } from '@/src/shared/lib/auth0';
-import { BoardList, SharedBoardsList } from '@/src/features/boards';
+import { DashboardShell } from '@/src/widgets/dashboard-shell';
+import { BoardsDashboard } from './ui/BoardsDashboard';
 import {
   Button,
   VStack,
   Box,
   Heading,
   Container,
-  Flex,
   Text,
   Badge,
-} from '@chakra-ui/react';
+} from '@/components/ui/mui-compat';
 import Link from 'next/link';
 
 export async function Home() {
@@ -56,31 +56,8 @@ export async function Home() {
   }
 
   return (
-    <Box minH="100vh" bg="gray.50" pb={8}>
-      <Box bg="white" borderBottom="1px" borderColor="gray.200" py={4}>
-        <Container maxW="container.xl">
-          <Flex justify="space-between" align="center">
-            <Heading size="xl" color="appPrimary.700">
-              Welcome, {session.user.name}!
-            </Heading>
-            <Button asChild colorPalette="gray" variant="ghost">
-              <Link href="/auth/logout">Logout</Link>
-            </Button>
-          </Flex>
-        </Container>
-      </Box>
-      <Container maxW="container.xl" py={8}>
-        <VStack gap={12} align="stretch">
-          <BoardList />
-
-          <Box>
-            <Heading size="2xl" mb={6} color="appPrimary.700">
-              Shared with Me
-            </Heading>
-            <SharedBoardsList />
-          </Box>
-        </VStack>
-      </Container>
-    </Box>
+    <DashboardShell>
+      <BoardsDashboard name={session.user.name} />
+    </DashboardShell>
   );
 }

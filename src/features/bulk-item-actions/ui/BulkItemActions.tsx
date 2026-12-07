@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, HStack } from '@chakra-ui/react';
+import { Button, HStack } from '@/components/ui/mui-compat';
 import type { BulkItemActionsProps } from '../model/types';
 
 export function BulkItemActions({

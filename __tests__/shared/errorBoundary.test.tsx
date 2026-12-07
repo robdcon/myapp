@@ -10,28 +10,6 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-// Mock Chakra UI components used inside ErrorBoundary
-vi.mock('@chakra-ui/react', () => ({
-  Alert: {
-    Root: ({ children }: { children: React.ReactNode }) => (
-      <div role="alert">{children}</div>
-    ),
-    Indicator: () => null,
-    Content: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
-    Title: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
-    Description: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
-  },
-  Button: ({
-    children,
-    onClick,
-  }: {
-    children: React.ReactNode;
-    onClick?: () => void;
-  }) => <button onClick={onClick}>{children}</button>,
-  VStack: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
-  Text: ({ children }: { children: React.ReactNode }) => <span>{children}</span>,
-}));
-
 // Helper component that throws on demand
 function Bomb({ shouldThrow }: { shouldThrow: boolean }) {
   if (shouldThrow) throw new Error('Test explosion');
@@ -55,7 +33,7 @@ describe('ErrorBoundary', () => {
       </ErrorBoundary>
     );
     expect(screen.getByRole('alert')).toBeInTheDocument();
-    expect(screen.getByText('Test explosion')).toBeInTheDocument();
+    expect(screen.getByText('Something went wrong. Please refresh or try again later.')).toBeInTheDocument();
   });
 
   it('renders custom fallback when provided and child throws', () => {

@@ -2,7 +2,7 @@
 
 import { useState, useCallback } from 'react';
 import dynamic from 'next/dynamic';
-import { Box, Spinner } from '@chakra-ui/react';
+import { Box, Spinner } from '@/components/ui/mui-compat';
 import { ScannedProductPreview } from './ScannedProductPreview';
 import { toaster } from '@/components/ui/toaster';
 import type { ProductLookupResult } from '../api/product-lookup';

@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, useState, useCallback } from 'react';
 import Quagga, { QuaggaJSResultObject } from '@ericblade/quagga2';
-import { Box, VStack, Text, IconButton, Spinner } from '@chakra-ui/react';
-import { LuX, LuScanLine } from 'react-icons/lu';
+import { Box, VStack, Text, IconButton, Spinner } from '@/components/ui/mui-compat';
+import Close from '@mui/icons-material/Close';
+import DocumentScanner from '@mui/icons-material/DocumentScanner';
 
 export interface BarcodeScannerProps {
   onScan: (barcode: string) => void;
@@ -146,7 +147,7 @@ export function BarcodeScanner({
         onClick={onClose}
         disabled={isProcessing}
       >
-        <LuX size={24} />
+        <Close />
       </IconButton>
 
       {/* Scanner viewport */}
@@ -249,7 +250,7 @@ export function BarcodeScanner({
         )}
         {!isInitializing && !error && !isProcessing && (
           <>
-            <LuScanLine size={24} />
+            <DocumentScanner />
             <Text fontSize="sm">Point camera at barcode</Text>
           </>
         )}
