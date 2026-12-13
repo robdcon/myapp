@@ -2,8 +2,13 @@
 
 import { useEffect, useRef, useState, useCallback } from 'react';
 import Quagga, { QuaggaJSResultObject } from '@ericblade/quagga2';
-import { Box, VStack, Text, IconButton, Spinner } from '@chakra-ui/react';
-import { LuX, LuScanLine } from 'react-icons/lu';
+import Box from '@mui/material/Box';
+import CircularProgress from '@mui/material/CircularProgress';
+import IconButton from '@mui/material/IconButton';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
+import Close from '@mui/icons-material/Close';
+import DocumentScanner from '@mui/icons-material/DocumentScanner';
 
 export interface BarcodeScannerProps {
   onScan: (barcode: string) => void;
@@ -130,35 +135,34 @@ export function BarcodeScanner({
   }, [handleDetected]);
 
   return (
-    <Box position="fixed" top={0} left={0} right={0} bottom={0} bg="black" zIndex={1000}>
+    <Box sx={{ position: 'fixed', inset: 0, bgcolor: 'black', zIndex: 1000 }}>
       {/* Close button */}
       <IconButton
         aria-label="Close scanner"
-        position="absolute"
-        top={4}
-        right={4}
-        zIndex={1001}
-        colorPalette="whiteAlpha"
-        variant="solid"
-        bg="blackAlpha.600"
-        color="white"
-        rounded="full"
+        sx={{
+          position: 'absolute',
+          top: 2,
+          right: 2,
+          zIndex: 1001,
+          bgcolor: 'rgba(0,0,0,0.6)',
+          color: 'white',
+          borderRadius: '50%',
+        }}
         onClick={onClose}
         disabled={isProcessing}
       >
-        <LuX size={24} />
+        <Close />
       </IconButton>
 
       {/* Scanner viewport */}
       <Box
         ref={scannerRef}
-        position="absolute"
-        top={0}
-        left={0}
-        width="100%"
-        height="100%"
-        overflow="hidden"
-        css={{
+        sx={{
+          position: 'absolute',
+          inset: 0,
+          width: '100%',
+          height: '100%',
+          overflow: 'hidden',
           '& video': {
             width: '100%',
             height: '100%',
@@ -172,99 +176,112 @@ export function BarcodeScanner({
 
       {/* Viewfinder overlay */}
       <Box
-        position="absolute"
-        top="50%"
-        left="50%"
-        transform="translate(-50%, -50%)"
-        width="280px"
-        height="150px"
-        border="2px solid"
-        borderColor={isProcessing ? 'yellow.400' : 'white'}
-        borderRadius="lg"
-        pointerEvents="none"
-        transition="border-color 0.2s"
+        sx={{
+          position: 'absolute',
+          top: '50%',
+          left: '50%',
+          transform: 'translate(-50%, -50%)',
+          width: 280,
+          height: 150,
+          border: '2px solid',
+          borderColor: isProcessing ? 'warning.main' : 'common.white',
+          borderRadius: 2,
+          pointerEvents: 'none',
+          transition: 'border-color 0.2s',
+        }}
       >
         {/* Corner accents */}
         <Box
-          position="absolute"
-          top="-2px"
-          left="-2px"
-          w="20px"
-          h="20px"
-          borderTop="4px solid"
-          borderLeft="4px solid"
-          borderColor="appPrimary.500"
-          borderTopLeftRadius="lg"
+          sx={{
+            position: 'absolute',
+            top: -2,
+            left: -2,
+            width: 20,
+            height: 20,
+            borderTop: '4px solid',
+            borderLeft: '4px solid',
+            borderColor: 'primary.main',
+            borderTopLeftRadius: 2,
+          }}
         />
         <Box
-          position="absolute"
-          top="-2px"
-          right="-2px"
-          w="20px"
-          h="20px"
-          borderTop="4px solid"
-          borderRight="4px solid"
-          borderColor="appPrimary.500"
-          borderTopRightRadius="lg"
+          sx={{
+            position: 'absolute',
+            top: -2,
+            right: -2,
+            width: 20,
+            height: 20,
+            borderTop: '4px solid',
+            borderRight: '4px solid',
+            borderColor: 'primary.main',
+            borderTopRightRadius: 2,
+          }}
         />
         <Box
-          position="absolute"
-          bottom="-2px"
-          left="-2px"
-          w="20px"
-          h="20px"
-          borderBottom="4px solid"
-          borderLeft="4px solid"
-          borderColor="appPrimary.500"
-          borderBottomLeftRadius="lg"
+          sx={{
+            position: 'absolute',
+            bottom: -2,
+            left: -2,
+            width: 20,
+            height: 20,
+            borderBottom: '4px solid',
+            borderLeft: '4px solid',
+            borderColor: 'primary.main',
+            borderBottomLeftRadius: 2,
+          }}
         />
         <Box
-          position="absolute"
-          bottom="-2px"
-          right="-2px"
-          w="20px"
-          h="20px"
-          borderBottom="4px solid"
-          borderRight="4px solid"
-          borderColor="appPrimary.500"
-          borderBottomRightRadius="lg"
+          sx={{
+            position: 'absolute',
+            bottom: -2,
+            right: -2,
+            width: 20,
+            height: 20,
+            borderBottom: '4px solid',
+            borderRight: '4px solid',
+            borderColor: 'primary.main',
+            borderBottomRightRadius: 2,
+          }}
         />
       </Box>
 
       {/* Status overlay */}
-      <VStack
-        position="absolute"
-        bottom={8}
-        left="50%"
-        transform="translateX(-50%)"
-        gap={2}
-        color="white"
-        textAlign="center"
+      <Stack
+        sx={{
+          position: 'absolute',
+          bottom: 4,
+          left: '50%',
+          transform: 'translateX(-50%)',
+          alignItems: 'center',
+          gap: 1,
+          color: 'white',
+          textAlign: 'center',
+        }}
       >
         {isInitializing && (
           <>
-            <Spinner size="lg" color="white" />
-            <Text fontSize="sm">Starting camera...</Text>
+            <CircularProgress size={40} sx={{ color: 'white' }} />
+            <Typography variant="body2">Starting camera...</Typography>
           </>
         )}
         {!isInitializing && !error && !isProcessing && (
           <>
-            <LuScanLine size={24} />
-            <Text fontSize="sm">Point camera at barcode</Text>
+            <DocumentScanner />
+            <Typography variant="body2">Point camera at barcode</Typography>
           </>
         )}
         {isProcessing && (
           <>
-            <Spinner size="lg" color="yellow.400" />
-            <Text fontSize="sm">Looking up product...</Text>
+            <CircularProgress size={40} color="warning" />
+            <Typography variant="body2">Looking up product...</Typography>
           </>
         )}
         {error && (
-          <Text fontSize="sm" color="red.400">
+          <Typography variant="body2" color="error.light">
             {error}
-          </Text>
+          </Typography>
         )}
-      </VStack>
+      </Stack>
     </Box>
   );
 }

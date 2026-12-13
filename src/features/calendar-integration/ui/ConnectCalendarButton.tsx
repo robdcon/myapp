@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Button } from '@chakra-ui/react';
+import Button from '@mui/material/Button';
 import { toaster } from '@/components/ui/toaster';
 
 interface ConnectCalendarButtonProps {
@@ -93,8 +93,8 @@ export function ConnectCalendarButton({
       onClick={handleConnect}
       disabled={disabled || isConnecting}
       loading={isConnecting}
-      colorPalette="blue"
-      size="lg"
+      color="info"
+      size="large"
     >
       {isConnecting ? 'Connecting...' : 'Connect Google Calendar'}
     </Button>

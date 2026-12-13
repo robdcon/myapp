@@ -1,16 +1,12 @@
 'use client';
 
-import {
-  Box,
-  Card,
-  Heading,
-  Text,
-  Button,
-  HStack,
-  VStack,
-  Badge,
-  Spinner,
-} from '@chakra-ui/react';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import Card from '@mui/material/Card';
+import Chip from '@mui/material/Chip';
+import CircularProgress from '@mui/material/CircularProgress';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
 import { useState } from 'react';
 
 interface CalendarConnectionStatusProps {
@@ -68,25 +64,36 @@ export function CalendarConnectionStatus({
 
   if (!isConnected) {
     return (
-      <Card.Root bg="blue.50" borderColor="blue.200" borderWidth="2px" p={6} mb={6}>
-        <VStack align="stretch" gap={4}>
-          <HStack>
-            <Box fontSize="3xl">📅</Box>
-            <Box flex="1">
-              <Heading size="lg" mb={1}>
-                Connect Google Calendar
-              </Heading>
-              <Text color="gray.600">
-                Sync events from your Google Calendar to this board automatically
-              </Text>
+      <Card
+        variant="outlined"
+        sx={{
+          bgcolor: 'action.hover',
+          borderColor: 'info.light',
+          borderWidth: 2,
+          p: 3,
+          mb: 3,
+        }}
+      >
+        <Stack spacing={2}>
+          <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+            <Box component="span" sx={{ fontSize: '2rem' }}>
+              📅
             </Box>
-          </HStack>
+            <Box sx={{ flex: 1 }}>
+              <Typography variant="h5" component="h2" sx={{ mb: 1 }}>
+                Connect Google Calendar
+              </Typography>
+              <Typography color="text.secondary">
+                Sync events from your Google Calendar to this board automatically
+              </Typography>
+            </Box>
+          </Stack>
 
           <Button
-            colorPalette="blue"
-            size="lg"
+            color="info"
+            size="large"
             onClick={onConnect}
-            alignSelf="flex-start"
+            sx={{ alignSelf: 'flex-start' }}
           >
             <svg className="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 24 24">
               <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
@@ -96,53 +103,65 @@ export function CalendarConnectionStatus({
             </svg>
             Connect Calendar
           </Button>
-        </VStack>
-      </Card.Root>
+        </Stack>
+      </Card>
     );
   }
 
   return (
-    <Card.Root bg="green.50" borderColor="green.200" borderWidth="2px" p={6} mb={6}>
-      <VStack align="stretch" gap={4}>
-        <HStack justify="space-between" align="flex-start">
-          <HStack>
-            <Box fontSize="3xl">✅</Box>
-            <Box>
-              <Heading size="lg" mb={1}>
-                Calendar Connected
-              </Heading>
-              <Text color="gray.700" fontWeight="medium">
-                {calendarName || 'Google Calendar'}
-              </Text>
+    <Card
+      variant="outlined"
+      sx={{
+        bgcolor: 'action.hover',
+        borderColor: 'success.light',
+        borderWidth: 2,
+        p: 3,
+        mb: 3,
+      }}
+    >
+      <Stack spacing={2}>
+        <Stack
+          direction="row"
+          sx={{ justifyContent: 'space-between', alignItems: 'flex-start' }}
+        >
+          <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+            <Box component="span" sx={{ fontSize: '2rem' }}>
+              ✅
             </Box>
-          </HStack>
+            <Box>
+              <Typography variant="h5" component="h2" sx={{ mb: 1 }}>
+                Calendar Connected
+              </Typography>
+              <Typography color="text.secondary" sx={{ fontWeight: 500 }}>
+                {calendarName || 'Google Calendar'}
+              </Typography>
+            </Box>
+          </Stack>
 
-          <Badge colorPalette="green" size="lg">
-            Active
-          </Badge>
-        </HStack>
+          <Chip label="Active" color="success" />
+        </Stack>
 
-        <HStack gap={6} flexWrap="wrap">
+        <Stack direction="row" spacing={6} sx={{ flexWrap: 'wrap' }}>
           <Box>
-            <Text fontSize="sm" color="gray.600" mb={1}>
+            <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
               Last Synced
-            </Text>
-            <Text fontWeight="medium">{formatLastSync(lastSyncAt)}</Text>
+            </Typography>
+            <Typography sx={{ fontWeight: 500 }}>{formatLastSync(lastSyncAt)}</Typography>
           </Box>
 
           <Box>
-            <Text fontSize="sm" color="gray.600" mb={1}>
+            <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
               Sync Range
-            </Text>
-            <Text fontWeight="medium">Next {syncRangeDays} days</Text>
+            </Typography>
+            <Typography sx={{ fontWeight: 500 }}>Next {syncRangeDays} days</Typography>
           </Box>
-        </HStack>
+        </Stack>
 
-        <HStack gap={3}>
-          <Button colorPalette="blue" onClick={onSync} disabled={isSyncing}>
+        <Stack direction="row" spacing={1.5}>
+          <Button color="info" onClick={onSync} disabled={isSyncing}>
             {isSyncing ? (
               <>
-                <Spinner size="sm" mr={2} />
+                <CircularProgress size={18} sx={{ mr: 1 }} />
                 Syncing...
               </>
             ) : (
@@ -166,22 +185,22 @@ export function CalendarConnectionStatus({
           </Button>
 
           <Button
-            variant="outline"
-            colorPalette="red"
+            variant="outlined"
+            color="error"
             onClick={handleDisconnect}
             disabled={isDisconnecting || isSyncing}
           >
             {isDisconnecting ? (
               <>
-                <Spinner size="sm" mr={2} />
+                <CircularProgress size={18} sx={{ mr: 1 }} />
                 Disconnecting...
               </>
             ) : (
               'Disconnect'
             )}
           </Button>
-        </HStack>
-      </VStack>
-    </Card.Root>
+        </Stack>
+      </Stack>
+    </Card>
   );
 }

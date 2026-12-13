@@ -4,23 +4,23 @@
 
 ### 1) Top-Level Map
 
-| Path            | Purpose                                                                  | Evidence                                        |
-| --------------- | ------------------------------------------------------------------------ | ----------------------------------------------- |
-| `app/`          | Next.js App Router — pages and API route handlers                        | `app/layout.tsx`, `app/page.tsx`                |
-| `src/`          | Application source — Feature-Sliced Design (FSD) layers                  | `src/entities/`, `src/features/`                |
-| `graphql/`      | Server-side GraphQL schema, resolvers, and context                       | `graphql/schema/index.ts`, `graphql/resolvers/` |
-| `database/`     | SQL migrations and seed scripts                                          | `database/migrations/`, `database/seed.sql`     |
-| `components/`   | Chakra UI component overrides and wrappers (`components/ui/`)            | `components/ui/`                                |
-| `lib/`          | Root-level shared utilities (auth0 client, Apollo wrapper, db re-export) | `lib/auth0.ts`, `lib/apollo-wrapper.tsx`        |
-| `hooks/`        | Root-level React hooks (legacy — prefer `src/shared/hooks/`)             | `hooks/`                                        |
-| `types/`        | Root-level TypeScript types (legacy — prefer `src/shared/types/`)        | `types/`                                        |
-| `scripts/`      | Standalone utility scripts (seed, codegen, etc.)                         | `scripts/seed.ts`                               |
-| `public/`       | Static assets served by Next.js                                          | `public/`                                       |
-| `theme.ts`      | Chakra UI custom turquoise theme definition                              | `theme.ts`                                      |
-| `middleware.ts` | Next.js middleware — delegates all routes to Auth0 session handler       | `middleware.ts`                                 |
-| `.github/`      | GitHub Actions workflows and Copilot agent definitions                   | `.github/workflows/`, `.github/agents/`         |
-| `.husky/`       | Git hooks (pre-commit lint-staged)                                       | `.husky/`                                       |
-| `docs/`         | Project documentation (this folder)                                      | `docs/codebase/`                                |
+| Path                     | Purpose                                                                  | Evidence                                        |
+| ------------------------ | ------------------------------------------------------------------------ | ----------------------------------------------- |
+| `app/`                   | Next.js App Router — pages and API route handlers                        | `app/layout.tsx`, `app/page.tsx`                |
+| `src/`                   | Application source — Feature-Sliced Design (FSD) layers                  | `src/entities/`, `src/features/`                |
+| `graphql/`               | Server-side GraphQL schema, resolvers, and context                       | `graphql/schema/index.ts`, `graphql/resolvers/` |
+| `database/`              | SQL migrations and seed scripts                                          | `database/migrations/`, `database/seed.sql`     |
+| `components/`            | Shared MUI dialogs, notifications, and theme controls (`components/ui/`) | `components/ui/`                                |
+| `lib/`                   | Root-level shared utilities (auth0 client, Apollo wrapper, db re-export) | `lib/auth0.ts`, `lib/apollo-wrapper.tsx`        |
+| `hooks/`                 | Root-level React hooks (legacy — prefer `src/shared/hooks/`)             | `hooks/`                                        |
+| `types/`                 | Root-level TypeScript types (legacy — prefer `src/shared/types/`)        | `types/`                                        |
+| `scripts/`               | Standalone utility scripts (seed, codegen, etc.)                         | `scripts/seed.ts`                               |
+| `public/`                | Static assets served by Next.js                                          | `public/`                                       |
+| `src/shared/ui/theme.ts` | Material UI turquoise color-scheme definition                            | `src/shared/ui/theme.ts`                        |
+| `middleware.ts`          | Next.js middleware — delegates all routes to Auth0 session handler       | `middleware.ts`                                 |
+| `.github/`               | GitHub Actions workflows and Copilot agent definitions                   | `.github/workflows/`, `.github/agents/`         |
+| `.husky/`                | Git hooks (pre-commit lint-staged)                                       | `.husky/`                                       |
+| `docs/`                  | Project documentation (this folder)                                      | `docs/codebase/`                                |
 
 ### 2) FSD Layer Breakdown (inside `src/`)
 
@@ -38,7 +38,7 @@ Each layer slice follows the internal structure: `api/`, `model/`, `ui/`, `lib/`
 
 ### 3) Entry Points
 
-- **Main runtime entry**: `app/layout.tsx` (root HTML shell with ApolloWrapper + ChakraProvider)
+- **Main runtime entry**: `app/layout.tsx` (root shell with MUI provider and ApolloWrapper)
 - **Home page**: `app/page.tsx`
 - **Board detail page**: `app/boards/[id]/page.tsx`
 - **GraphQL API**: `app/api/graphql/route.ts` (GET + POST handlers)

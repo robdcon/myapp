@@ -2,17 +2,13 @@
 
 import { useState } from 'react';
 import { useMutation } from '@apollo/client/react';
-import {
-  Alert,
-  Box,
-  Button,
-  Field,
-  HStack,
-  IconButton,
-  Input,
-  Text,
-  VStack,
-} from '@chakra-ui/react';
+import Alert from '@mui/material/Alert';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import IconButton from '@mui/material/IconButton';
+import Stack from '@mui/material/Stack';
+import TextField from '@mui/material/TextField';
+import Typography from '@mui/material/Typography';
 import {
   CREATE_CATEGORY_MUTATION,
   DELETE_CATEGORY_MUTATION,
@@ -29,7 +25,8 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { toaster } from '@/components/ui/toaster';
-import { LuPlus, LuTrash2 } from 'react-icons/lu';
+import Add from '@mui/icons-material/Add';
+import DeleteOutlined from '@mui/icons-material/DeleteOutlined';
 
 interface CategoryManagerDialogProps {
   boardId: string;
@@ -126,76 +123,75 @@ export function CategoryManagerDialog({
             <DialogCloseTrigger />
           </DialogHeader>
           <DialogBody>
-            <VStack align="stretch" gap={5}>
-              <Text color="gray.600" fontSize="sm">
+            <Stack spacing={5}>
+              <Typography color="text.secondary" variant="body2">
                 Categories organize this board. Items using a category must be moved or
                 deleted before that category can be removed.
-              </Text>
+              </Typography>
 
-              {error && (
-                <Alert.Root status="error">
-                  <Alert.Indicator />
-                  <Alert.Description>{error}</Alert.Description>
-                </Alert.Root>
-              )}
+              {error && <Alert severity="error">{error}</Alert>}
 
               <form onSubmit={handleCreate}>
                 <Box>
-                  <Field.Root>
-                    <Field.Label>New category</Field.Label>
-                    <HStack>
-                      <Input
-                        value={name}
-                        onChange={(event) => setName(event.target.value)}
-                        placeholder="e.g. Garden supplies"
-                        maxLength={50}
-                        aria-describedby="category-name-limit"
-                      />
-                      <Button
-                        type="submit"
-                        colorPalette="appPrimary"
-                        loading={isCreating}
-                        disabled={!name.trim()}
-                      >
-                        <LuPlus />
-                        Add
-                      </Button>
-                    </HStack>
-                    <Field.HelperText id="category-name-limit">
-                      Up to 50 characters. Names are unique on this board.
-                    </Field.HelperText>
-                  </Field.Root>
+                  <Stack direction="row" spacing={1} sx={{ alignItems: 'flex-start' }}>
+                    <TextField
+                      label="New category"
+                      value={name}
+                      onChange={(event) => setName(event.target.value)}
+                      placeholder="e.g. Garden supplies"
+                      required
+                      helperText="Up to 50 characters. Names are unique on this board."
+                      slotProps={{ htmlInput: { maxLength: 50 } }}
+                      fullWidth
+                    />
+                    <Button
+                      type="submit"
+                      loading={isCreating}
+                      disabled={!name.trim()}
+                      sx={{ mt: 1, whiteSpace: 'nowrap' }}
+                    >
+                      <Add />
+                      Add
+                    </Button>
+                  </Stack>
                 </Box>
               </form>
 
-              <VStack align="stretch" gap={0} divideY="1px" divideColor="gray.100">
+              <Stack divider={<Box sx={{ borderBottom: 1, borderColor: 'divider' }} />}>
                 {categories.map((category) => (
-                  <HStack key={category.id} justify="space-between" py={3}>
+                  <Stack
+                    key={category.id}
+                    direction="row"
+                    sx={{
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      py: 1.5,
+                    }}
+                  >
                     <Box>
-                      <Text fontWeight="medium">{category.name}</Text>
+                      <Typography sx={{ fontWeight: 500 }}>{category.name}</Typography>
                       {category.active_item_count > 0 && (
-                        <Text color="gray.600" fontSize="sm">
+                        <Typography color="text.secondary" variant="body2">
                           Used by {category.active_item_count} active{' '}
                           {category.active_item_count === 1 ? 'item' : 'items'}
-                        </Text>
+                        </Typography>
                       )}
                     </Box>
                     <IconButton
                       aria-label={`Delete ${category.name}`}
-                      variant="ghost"
-                      colorPalette="red"
+                      color="error"
                       disabled={category.active_item_count > 0}
                       onClick={() => setCategoryToDelete(category)}
                     >
-                      <LuTrash2 />
+                      <DeleteOutlined />
                     </IconButton>
-                  </HStack>
+                  </Stack>
                 ))}
-              </VStack>
-            </VStack>
+              </Stack>
+            </Stack>
           </DialogBody>
           <DialogFooter>
-            <Button variant="outline" onClick={onClose}>
+            <Button variant="outlined" onClick={onClose}>
               Done
             </Button>
           </DialogFooter>
@@ -218,14 +214,14 @@ export function CategoryManagerDialog({
           </DialogBody>
           <DialogFooter>
             <Button
-              variant="outline"
+              variant="outlined"
               onClick={() => setCategoryToDelete(null)}
               disabled={isDeleting}
             >
               Cancel
             </Button>
             <Button
-              colorPalette="red"
+              color="error"
               onClick={() => void handleDelete()}
               loading={isDeleting}
             >

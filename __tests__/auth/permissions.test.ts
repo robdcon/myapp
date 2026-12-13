@@ -18,6 +18,7 @@ const mockPoolQuery = vi.mocked(pool.query);
 
 describe('board permission checks', () => {
   beforeEach(() => {
+    mockPoolQuery.mockReset();
     vi.clearAllMocks();
   });
 
@@ -60,6 +61,7 @@ describe('board permission checks', () => {
 
 describe('board share authorization', () => {
   beforeEach(() => {
+    mockPoolQuery.mockReset();
     vi.clearAllMocks();
   });
 
@@ -79,7 +81,7 @@ describe('board share authorization', () => {
   });
 
   it('allows board admins to share a board with a new user', async () => {
-    mockPoolQuery.mockResolvedValueOnce({ rows: [{ can_share: true }] } as any);
+    mockPoolQuery.mockResolvedValueOnce({ rows: [{ has_admin_access: true }] } as any);
     mockPoolQuery.mockResolvedValueOnce({ rows: [{ auth0_id: 'auth0|friend' }] } as any);
     mockPoolQuery.mockResolvedValueOnce({ rows: [] } as any);
     mockPoolQuery.mockResolvedValueOnce({ rows: [{ id: 'share-1' }] } as any);

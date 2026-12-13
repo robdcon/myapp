@@ -1,11 +1,15 @@
 'use client';
 
 import React from 'react';
-import { Box, Flex, VStack, Text, HStack, IconButton } from '@chakra-ui/react';
+import Box from '@mui/material/Box';
+import IconButton from '@mui/material/IconButton';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { BoardType } from '@/src/entities/board';
 import type { Item } from '@/src/entities/item';
-import { LuPen, LuTrash2  } from "react-icons/lu";
+import EditOutlined from '@mui/icons-material/EditOutlined';
+import DeleteOutlined from '@mui/icons-material/DeleteOutlined';
 
 export interface BoardItemRowProps {
   item: Item;
@@ -74,25 +78,33 @@ export const BoardItemRow = React.memo(function BoardItemRow({
 
   return (
     <Box
-      p={4}
-      _hover={{ bg: boardType === BoardType.CHECKLIST ? 'appPrimary.50' : 'gray.50' }}
-      _active={{
-        bg: boardType === BoardType.CHECKLIST ? 'appPrimary.100' : 'gray.100',
-        transform: 'scale(0.998)',
-      }}
-      cursor={boardType === BoardType.CHECKLIST ? 'pointer' : 'default'}
       onClick={handleRowClick}
-      transition="all 0.1s ease"
-      opacity={isToggling ? 0.7 : 1}
-      pointerEvents={isToggling ? 'none' : 'auto'}
-      position="relative"
       className="item-row"
+      sx={{
+        p: '8px 16px',
+        cursor: boardType === BoardType.CHECKLIST ? 'pointer' : 'default',
+        transition: 'all 0.1s ease',
+        opacity: isToggling ? 0.7 : 1,
+        pointerEvents: isToggling ? 'none' : 'auto',
+        position: 'relative',
+        '&:hover': {
+          bgcolor: boardType === BoardType.CHECKLIST ? 'primary.light' : 'action.hover',
+        },
+        '&:active': {
+          bgcolor:
+            boardType === BoardType.CHECKLIST ? 'primary.light' : 'action.selected',
+          transform: 'scale(0.998)',
+        },
+      }}
     >
-      <Flex justify="space-between" align="center">
-        <Flex align="center" gap={3} flex={1}>
+      <Stack
+        direction="row"
+        sx={{ justifyContent: 'space-between', alignItems: 'center' }}
+      >
+        <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', flex: 1 }}>
           {boardType === BoardType.CHECKLIST && (
             <Box
-              as="span"
+              component="span"
               role="checkbox"
               aria-checked={item.is_checked}
               tabIndex={0}
@@ -104,13 +116,15 @@ export const BoardItemRow = React.memo(function BoardItemRow({
                 }
               }}
               className="checkbox-container"
-              display="inline-flex"
-              alignItems="center"
-              cursor="pointer"
-              _focusVisible={{
-                outline: '2px solid',
-                outlineColor: 'appPrimary.500',
-                borderRadius: '2px',
+              sx={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                cursor: 'pointer',
+                '&:focus-visible': {
+                  outline: '2px solid',
+                  outlineColor: 'primary.main',
+                  borderRadius: '2px',
+                },
               }}
             >
               <input
@@ -129,44 +143,49 @@ export const BoardItemRow = React.memo(function BoardItemRow({
               />
             </Box>
           )}
-          <VStack align="start" gap={1} flex={1}>
-            <Text
-              fontWeight="medium"
-              textDecoration={item.is_checked ? 'line-through' : 'none'}
-              color={item.is_checked ? 'gray.500' : 'inherit'}
-              transition="all 0.15s ease"
+          <Stack spacing={0.5} sx={{ alignItems: 'flex-start', flex: 1 }}>
+            <Typography
+              sx={{
+                fontWeight: 500,
+                textDecoration: item.is_checked ? 'line-through' : 'none',
+                color: item.is_checked ? 'text.disabled' : 'text.primary',
+                transition: 'all 0.15s ease',
+              }}
             >
               {item.name}
-            </Text>
+            </Typography>
             {item.details && (
-              <Text
-                fontSize="sm"
-                color={item.is_checked ? 'gray.400' : 'gray.600'}
-                transition="color 0.15s ease"
+              <Typography
+                variant="body2"
+                sx={{
+                  color: item.is_checked ? 'text.disabled' : 'text.secondary',
+                  transition: 'color 0.15s ease',
+                }}
               >
                 {item.details}
-              </Text>
+              </Typography>
             )}
-          </VStack>
-        </Flex>
-        <HStack gap={2}>
-          <IconButton aria-label="Edit item" size="sm" variant="ghost" colorScheme="appPrimary" onClick={handleEditClick}><LuPen /></IconButton>
-          
+          </Stack>
+        </Stack>
+        <Stack direction="row" spacing={1}>
+          <IconButton aria-label="Edit item" size="small" onClick={handleEditClick}>
+            <EditOutlined />
+          </IconButton>
+
           {onDelete && (
             <IconButton
               data-delete-button="true"
               onClick={handleDeleteClick}
               aria-label="Delete item"
-              variant="ghost"
-              size="sm"
-              colorPalette="red"
-              _hover={{ bg: 'red.50' }}
+              color="error"
+              size="small"
+              sx={{ '&:hover': { bgcolor: 'error.light' } }}
             >
-              <LuTrash2 />
+              <DeleteOutlined />
             </IconButton>
           )}
-        </HStack>
-      </Flex>
+        </Stack>
+      </Stack>
 
       <ConfirmDialog
         open={showDeleteConfirm}
@@ -176,7 +195,7 @@ export const BoardItemRow = React.memo(function BoardItemRow({
         message={`Are you sure you want to delete "${item.name}"? This action cannot be undone.`}
         confirmText="Delete"
         cancelText="Cancel"
-        confirmColorPalette="red"
+        confirmColor="error"
       />
     </Box>
   );

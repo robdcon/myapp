@@ -1,23 +1,15 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
-import {
-  Box,
-  Button,
-  VStack,
-  Input,
-  createListCollection,
-  Heading,
-  Field,
-} from '@chakra-ui/react';
-import {
-  SelectRoot,
-  SelectTrigger,
-  SelectContent,
-  SelectItem,
-  SelectValueText,
-  SelectLabel,
-} from '@/components/ui/select';
+import { useState, useEffect } from 'react';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import Dialog from '@mui/material/Dialog';
+import DialogActions from '@mui/material/DialogActions';
+import DialogContent from '@mui/material/DialogContent';
+import DialogTitle from '@mui/material/DialogTitle';
+import MenuItem from '@mui/material/MenuItem';
+import Stack from '@mui/material/Stack';
+import TextField from '@mui/material/TextField';
 import { useEditItem } from '../api/edit-item';
 import type { EditItemFeatureProps } from '../model/types';
 import type { ItemFormData } from '@/src/entities/item';
@@ -39,15 +31,6 @@ export function EditItemForm({
         ? initialValues.category
         : '',
   });
-
-  const categoryCollection = useMemo(() => {
-    return createListCollection({
-      items: categories.map((category) => ({
-        label: category,
-        value: category,
-      })),
-    });
-  }, [categories]);
 
   useEffect(() => {
     if (initialValues) {
@@ -93,110 +76,65 @@ export function EditItemForm({
     });
   };
 
-  if (!isOpen || !itemId) return null;
+  if (!itemId) return null;
 
   return (
-    <Box
-      position="fixed"
-      top="0"
-      left="0"
-      right="0"
-      bottom="0"
-      bg="blackAlpha.600"
-      display="flex"
-      alignItems="center"
-      justifyContent="center"
-      zIndex="modal"
-      onClick={onClose}
-    >
-      <Box
-        bg="white"
-        rounded="lg"
-        shadow="2xl"
-        maxW="500px"
-        w="90%"
-        maxH="90vh"
-        overflow="auto"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <Box p={6} borderBottom="1px" borderColor="appSecondary.100" bg="appSecondary.50">
-          <Heading size="lg" color="appSecondary.700">
-            Edit Item
-          </Heading>
-        </Box>
-
-        <form onSubmit={handleSubmit}>
-          <Box p={6}>
-            <VStack gap={4} align="stretch">
-              <Field.Root required>
-                <Field.Label>
-                  Item Name <Field.RequiredIndicator />
-                </Field.Label>
-                <Input
-                  value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  placeholder="e.g., Strawberries"
-                  autoFocus
-                />
-              </Field.Root>
-
-              <Field.Root>
-                <Field.Label>Details (optional)</Field.Label>
-                <Input
-                  value={formData.details}
-                  onChange={(e) => setFormData({ ...formData, details: e.target.value })}
-                  placeholder="e.g., 2 packs"
-                />
-              </Field.Root>
-
-              <Box>
-                <SelectRoot
-                  collection={categoryCollection}
-                  value={formData.category ? [formData.category] : []}
-                  onValueChange={(details) => {
-                    const selectedValue = details.value[0] || '';
-                    setFormData({ ...formData, category: selectedValue });
-                  }}
-                  size="sm"
-                >
-                  <SelectLabel>Category (optional)</SelectLabel>
-                  <SelectTrigger clearable>
-                    <SelectValueText placeholder="Select a category" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {categoryCollection.items.map((category) => (
-                      <SelectItem key={category.value} item={category}>
-                        {category.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </SelectRoot>
-              </Box>
-            </VStack>
-          </Box>
-
-          <Box
-            p={6}
-            borderTop="1px"
-            borderColor="gray.200"
-            display="flex"
-            gap={3}
-            justifyContent="flex-end"
-          >
-            <Button type="button" onClick={onClose} variant="outline">
-              Cancel
-            </Button>
-            <Button
-              type="submit"
-              disabled={loading || !formData.name.trim()}
-              colorPalette="appSecondary"
-              loading={loading}
+    <Dialog open={isOpen} onClose={onClose} fullWidth maxWidth="sm">
+      <DialogTitle sx={{ bgcolor: 'action.hover', color: 'primary.dark' }}>
+        Edit Item
+      </DialogTitle>
+      <Box component="form" onSubmit={handleSubmit}>
+        <DialogContent>
+          <Stack spacing={2} sx={{ pt: 1 }}>
+            <TextField
+              label="Item name"
+              value={formData.name}
+              onChange={(event) => setFormData({ ...formData, name: event.target.value })}
+              placeholder="e.g., Strawberries"
+              autoFocus
+              required
+              fullWidth
+            />
+            <TextField
+              label="Details (optional)"
+              value={formData.details}
+              onChange={(event) =>
+                setFormData({ ...formData, details: event.target.value })
+              }
+              placeholder="e.g., 2 packs"
+              fullWidth
+            />
+            <TextField
+              select
+              label="Category (optional)"
+              value={formData.category}
+              onChange={(event) =>
+                setFormData({ ...formData, category: event.target.value })
+              }
+              fullWidth
             >
-              Update Item
-            </Button>
-          </Box>
-        </form>
+              <MenuItem value="">No category</MenuItem>
+              {categories.map((category) => (
+                <MenuItem key={category} value={category}>
+                  {category}
+                </MenuItem>
+              ))}
+            </TextField>
+          </Stack>
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2 }}>
+          <Button type="button" onClick={onClose} variant="outlined">
+            Cancel
+          </Button>
+          <Button
+            type="submit"
+            loading={loading}
+            disabled={loading || !formData.name.trim()}
+          >
+            Update Item
+          </Button>
+        </DialogActions>
       </Box>
-    </Box>
+    </Dialog>
   );
 }

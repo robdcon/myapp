@@ -2,16 +2,12 @@
 
 import { useState } from 'react';
 import { useMutation, useQuery } from '@apollo/client/react';
-import {
-  Box,
-  VStack,
-  HStack,
-  Text,
-  Heading,
-  Badge,
-  Spinner,
-  Button,
-} from '@chakra-ui/react';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import Chip from '@mui/material/Chip';
+import CircularProgress from '@mui/material/CircularProgress';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
 import {
   DialogRoot,
   DialogContent,
@@ -117,88 +113,99 @@ export function CalendarSelectorModal({
 
         <DialogBody>
           {loading && (
-            <Box textAlign="center" py={8}>
-              <Spinner size="lg" colorPalette="blue" />
-              <Text mt={4} color="gray.600">
+            <Box sx={{ textAlign: 'center', py: 8 }}>
+              <CircularProgress color="info" size={40} />
+              <Typography sx={{ mt: 4 }} color="text.secondary">
                 Loading your calendars...
-              </Text>
+              </Typography>
             </Box>
           )}
 
           {error && (
-            <Box textAlign="center" py={8}>
-              <Text color="red.500">Failed to load calendars</Text>
-              <Text color="gray.600" fontSize="sm" mt={2}>
+            <Box sx={{ textAlign: 'center', py: 8 }}>
+              <Typography color="error">Failed to load calendars</Typography>
+              <Typography color="text.secondary" variant="body2" sx={{ mt: 2 }}>
                 {error.message}
-              </Text>
+              </Typography>
             </Box>
           )}
 
           {data && data.availableCalendars.length === 0 && (
-            <Box textAlign="center" py={8}>
-              <Text color="gray.600">No calendars found in your Google account</Text>
+            <Box sx={{ textAlign: 'center', py: 8 }}>
+              <Typography color="text.secondary">
+                No calendars found in your Google account
+              </Typography>
             </Box>
           )}
 
           {data && data.availableCalendars.length > 0 && (
-            <VStack gap={3} align="stretch">
-              <Text color="gray.600" fontSize="sm">
+            <Stack spacing={3}>
+              <Typography color="text.secondary" variant="body2">
                 Choose which calendar you'd like to sync with this Events board:
-              </Text>
+              </Typography>
 
-              <VStack gap={2} align="stretch">
+              <Stack spacing={1}>
                 {data.availableCalendars.map((calendar) => (
                   <Box
                     key={calendar.id}
-                    p={3}
-                    borderWidth="2px"
-                    borderRadius="md"
-                    borderColor={
-                      selectedCalendarId === calendar.id ? 'blue.500' : 'gray.200'
-                    }
-                    bg={selectedCalendarId === calendar.id ? 'blue.50' : 'white'}
-                    cursor="pointer"
-                    transition="all 0.2s"
-                    _hover={{ borderColor: 'blue.300', bg: 'blue.25' }}
+                    component="button"
+                    type="button"
+                    aria-pressed={selectedCalendarId === calendar.id}
+                    sx={{
+                      width: '100%',
+                      p: 1.5,
+                      border: 2,
+                      borderRadius: 1,
+                      borderColor:
+                        selectedCalendarId === calendar.id ? 'info.main' : 'divider',
+                      bgcolor:
+                        selectedCalendarId === calendar.id
+                          ? 'action.selected'
+                          : 'background.paper',
+                      cursor: 'pointer',
+                      textAlign: 'left',
+                      transition: 'all 0.2s',
+                      '&:hover': { borderColor: 'info.light', bgcolor: 'action.hover' },
+                    }}
                     onClick={() => setSelectedCalendarId(calendar.id)}
                   >
-                    <HStack justify="space-between">
-                      <VStack align="start" gap={0}>
-                        <HStack gap={2}>
+                    <Stack direction="row" sx={{ justifyContent: 'space-between' }}>
+                      <Stack sx={{ alignItems: 'flex-start' }}>
+                        <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
                           {selectedCalendarId === calendar.id && (
-                            <Text fontSize="lg">✓</Text>
+                            <Typography color="info" aria-hidden="true">
+                              ✓
+                            </Typography>
                           )}
-                          <Heading size="sm">{calendar.name}</Heading>
+                          <Typography variant="subtitle1">{calendar.name}</Typography>
                           {calendar.primary && (
-                            <Badge colorPalette="blue" size="sm">
-                              PRIMARY
-                            </Badge>
+                            <Chip label="PRIMARY" color="info" size="small" />
                           )}
-                        </HStack>
+                        </Stack>
                         {calendar.description && (
-                          <Text
-                            fontSize="sm"
-                            color="gray.600"
-                            ml={selectedCalendarId === calendar.id ? 6 : 0}
+                          <Typography
+                            variant="body2"
+                            color="text.secondary"
+                            sx={{ ml: selectedCalendarId === calendar.id ? 6 : 0 }}
                           >
                             {calendar.description}
-                          </Text>
+                          </Typography>
                         )}
-                      </VStack>
-                    </HStack>
+                      </Stack>
+                    </Stack>
                   </Box>
                 ))}
-              </VStack>
-            </VStack>
+              </Stack>
+            </Stack>
           )}
         </DialogBody>
 
         <DialogFooter>
-          <Button variant="outline" onClick={onClose} disabled={selecting}>
+          <Button variant="outlined" onClick={onClose} disabled={selecting}>
             Cancel
           </Button>
           <Button
-            colorPalette="blue"
+            color="info"
             onClick={handleSelect}
             disabled={!selectedCalendarId || selecting}
             loading={selecting}

@@ -1,4 +1,6 @@
-import { Flex, Spinner, Text } from '@chakra-ui/react';
+import Box from '@mui/material/Box';
+import CircularProgress from '@mui/material/CircularProgress';
+import Typography from '@mui/material/Typography';
 
 interface LoadingProps {
   message?: string;
@@ -7,9 +9,22 @@ interface LoadingProps {
 
 export function Loading({ message = 'Loading...', size = 'xl' }: LoadingProps) {
   return (
-    <Flex justify="center" align="center" minH="200px" direction="column" gap={4}>
-      <Spinner size={size} colorPalette="teal" />
-      <Text color="gray.600">{message}</Text>
-    </Flex>
+    <Box
+      sx={{
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center',
+        minHeight: 200,
+        flexDirection: 'column',
+        gap: 4,
+      }}
+    >
+      <CircularProgress
+        size={size === 'sm' ? 18 : size === 'lg' ? 40 : size === 'xl' ? 56 : 24}
+        color="primary"
+        aria-label={message}
+      />
+      <Typography color="text.secondary">{message}</Typography>
+    </Box>
   );
 }

@@ -1,7 +1,11 @@
 'use client';
 
 import { Component, type ReactNode, type ErrorInfo } from 'react';
-import { Alert, Button, VStack, Text } from '@chakra-ui/react';
+import Alert from '@mui/material/Alert';
+import AlertTitle from '@mui/material/AlertTitle';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import Typography from '@mui/material/Typography';
 
 interface ErrorBoundaryProps {
   /** Optional custom fallback UI rendered when an error is caught */
@@ -48,27 +52,33 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     }
 
     return (
-      <VStack align="stretch" gap={4} p={6} maxW="container.md" mx="auto">
-        <Alert.Root status="error" borderRadius="md">
-          <Alert.Indicator />
-          <Alert.Content>
-            <Alert.Title>Something went wrong</Alert.Title>
-            <Alert.Description>
-              <Text>{'Something went wrong. Please refresh or try again later.'}</Text>
-            </Alert.Description>
-          </Alert.Content>
-        </Alert.Root>
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 4,
+          p: 6,
+          maxWidth: 'md',
+          mx: 'auto',
+        }}
+      >
+        <Alert severity="error" sx={{ borderRadius: 2 }}>
+          <AlertTitle>Something went wrong</AlertTitle>
+          <Typography component="span">
+            Something went wrong. Please refresh or try again later.
+          </Typography>
+        </Alert>
         <Button
           onClick={this.reset}
-          colorPalette="red"
-          variant="outline"
-          alignSelf="flex-start"
-          size="sm"
+          color="error"
+          variant="outlined"
+          sx={{ alignSelf: 'flex-start' }}
+          size="small"
           aria-label="Reset error boundary and try again"
         >
           Try again
         </Button>
-      </VStack>
+      </Box>
     );
   }
 }

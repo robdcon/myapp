@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { Button } from '@chakra-ui/react';
+import Button from '@mui/material/Button';
+import AddIcon from '@mui/icons-material/Add';
 import { CreateBoardModal } from './CreateBoardModal';
 
 interface CreateBoardButtonProps {
@@ -20,12 +21,14 @@ export function CreateBoardButton({
   return (
     <>
       <Button
-        colorPalette="appPrimary"
-        variant={variant}
-        size={size}
+        variant={
+          variant === 'outline' ? 'outlined' : variant === 'ghost' ? 'text' : 'contained'
+        }
+        size={size === 'sm' ? 'small' : size === 'lg' ? 'large' : 'medium'}
+        startIcon={<AddIcon />}
         onClick={() => setIsModalOpen(true)}
       >
-        + Create Board
+        Create board
       </Button>
 
       <CreateBoardModal

@@ -2,7 +2,8 @@
 
 import { useState, useCallback } from 'react';
 import dynamic from 'next/dynamic';
-import { Box, Spinner } from '@chakra-ui/react';
+import Box from '@mui/material/Box';
+import CircularProgress from '@mui/material/CircularProgress';
 import { ScannedProductPreview } from './ScannedProductPreview';
 import { toaster } from '@/components/ui/toaster';
 import type { ProductLookupResult } from '../api/product-lookup';
@@ -13,15 +14,17 @@ const BarcodeScanner = dynamic(
     ssr: false,
     loading: () => (
       <Box
-        position="fixed"
-        inset={0}
-        bg="black"
-        zIndex={1000}
-        display="flex"
-        alignItems="center"
-        justifyContent="center"
+        sx={{
+          position: 'fixed',
+          inset: 0,
+          bgcolor: 'black',
+          zIndex: 1000,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
       >
-        <Spinner size="xl" color="white" />
+        <CircularProgress size={56} sx={{ color: 'white' }} />
       </Box>
     ),
   }

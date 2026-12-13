@@ -66,15 +66,14 @@
   - Dev-mode header bypass: `x-test-user-id: google-oauth2|...` (requires `ENABLE_TEST_MODE=true`)
 - Debug scripts at project root: `test-graphql.bat`, `test-hooks.ts`, `test-github-actions.ts`
 
-### 6) Chakra UI v3 Component Conventions
+### 6) Material UI Component Conventions
 
-- Import **primitive components** from `@chakra-ui/react`: `Button`, `Card`, `Field`, `Table`, `Alert`, `Avatar`, `VStack`, `HStack`, `Box`
-- Import **composed components** from `@/components/ui/`: `Dialog`, `Tooltip`, `Select` (compound), `ConfirmDialog`, `CloseButton`, `Checkbox`, `Drawer`, `Radio`, `Menu`
-- Use `toaster.create()` for toasts — never `useToast()`
-- Use `VStack`/`HStack` — never the generic `Stack` component
-- Boolean props: `open` (not `isOpen`), `disabled` (not `isDisabled`)
-- Colors: `colorPalette="appPrimary"` or `colorPalette="appSecondary"` — never hardcode hex values
-- Use `Button` instead of `IconButton` (v3 type issues)
+- Import components from `@mui/material` and icons from `@mui/icons-material`.
+- Use `sx` with theme tokens for local styling; use `Stack` for one-dimensional layouts.
+- Prefer `TextField` for labeled and validated form controls.
+- Use MUI `Dialog` for modal interactions and retain native focus/keyboard behavior.
+- Use semantic palette values and provide `aria-label` for icon-only buttons.
+- Use the shared `toaster.create()` API for transient notifications.
 
 ### 7) Git Commit Conventions
 

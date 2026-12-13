@@ -16,6 +16,7 @@ import dotenv from 'dotenv';
 dotenv.config();
 
 import { pool } from '@/src/shared/lib/db';
+import { ITEM_CATEGORIES } from '@/src/shared/config/categories';
 import {
   listCalendars,
   listEvents,
@@ -172,6 +173,13 @@ async function testBoardSetup() {
       );
 
       const boardId = boardResult.rows[0].id;
+      await pool.query(
+        `INSERT INTO board_categories (board_id, name)
+         SELECT $1, name
+         FROM unnest($2::text[]) AS defaults(name)
+         ON CONFLICT (board_id, normalized_name) DO NOTHING`,
+        [boardId, [...ITEM_CATEGORIES]]
+      );
 
       // Assign ownership to the user
       await pool.query(

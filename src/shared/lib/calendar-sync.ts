@@ -171,15 +171,14 @@ export async function syncBoardCalendar(boardId: string | number): Promise<SyncR
         // Create new item
         await pool.query(
           `INSERT INTO items (
-            board_id, name, details, category, is_checked,
+            board_id, name, details, category_id, is_checked,
             google_event_id, event_start_time, event_end_time,
             event_description, google_calendar_link
-          ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+          ) VALUES ($1, $2, $3, NULL, $4, $5, $6, $7, $8, $9)`,
           [
             boardId,
             eventName,
             event.location || null, // Store location in details field
-            'Event', // Default category
             false, // Not checked by default
             event.id,
             new Date(event.startTime),

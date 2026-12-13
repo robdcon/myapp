@@ -1,6 +1,12 @@
 import { useState } from 'react';
 import { useDisplayUncheckedItems } from '../api/display-unchecked-items';
-import { Box, Heading, VStack, Text, Card, Spinner } from '@chakra-ui/react';
+import Box from '@mui/material/Box';
+import Card from '@mui/material/Card';
+import CardContent from '@mui/material/CardContent';
+import CardHeader from '@mui/material/CardHeader';
+import CircularProgress from '@mui/material/CircularProgress';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
 import { useToggleItemCheck } from '@/src/features/toggle-item-check';
 import { useDeleteItem } from '@/src/features/delete-item';
 import { BoardItemRow } from '@/src/shared';
@@ -21,42 +27,45 @@ export const UncheckedItemsList = ({ boardId, categories }: UncheckedItemsListPr
 
   if (loading) {
     return (
-      <Box textAlign="center" py={4}>
-        <Spinner size="md" colorPalette="appPrimary" />
+      <Box sx={{ textAlign: 'center', py: 4 }}>
+        <CircularProgress color="primary" />
       </Box>
     );
   }
 
   if (error) {
     return (
-      <Card.Root variant="outline" borderColor="red.200">
-        <Card.Body>
-          <Text color="red.600">Error loading unchecked items</Text>
-        </Card.Body>
-      </Card.Root>
+      <Card variant="outlined" sx={{ borderColor: 'error.light' }}>
+        <CardContent>
+          <Typography color="error">Error loading unchecked items</Typography>
+        </CardContent>
+      </Card>
     );
   }
 
   if (!hasUncheckedItems) {
     return (
-      <Card.Root variant="outline" borderColor="appPrimary.200">
-        <Card.Body>
-          <Text color="gray.600" fontWeight="medium">
+      <Card variant="outlined" sx={{ borderColor: 'primary.light' }}>
+        <CardContent>
+          <Typography color="text.secondary" sx={{ fontWeight: 500 }}>
             🎉 All items are checked!
-          </Text>
-        </Card.Body>
-      </Card.Root>
+          </Typography>
+        </CardContent>
+      </Card>
     );
   }
 
   return (
-    <Card.Root variant="outline" borderColor="appPrimary.200">
-      <Card.Header bg="appPrimary.50" borderBottom="1px" borderColor="appPrimary.100">
-        <Heading size="md" color="appPrimary.700">
-          Unchecked Items ({totalUnchecked})
-        </Heading>
-      </Card.Header>
-      <Card.Body>
+    <Card variant="outlined" sx={{ borderColor: 'primary.light' }}>
+      <CardHeader
+        title={
+          <Typography variant="h6" color="primary.dark">
+            Unchecked Items ({totalUnchecked})
+          </Typography>
+        }
+        sx={{ bgcolor: 'action.hover', borderBottom: 1, borderColor: 'divider' }}
+      />
+      <CardContent>
         <EditItemForm
           itemId={editingItemId}
           boardId={boardId}
@@ -76,7 +85,7 @@ export const UncheckedItemsList = ({ boardId, categories }: UncheckedItemsListPr
               : undefined
           }
         />
-        <VStack align="stretch" gap={2}>
+        <Stack spacing={2}>
           {uncheckedItems.map((item) => (
             <BoardItemRow
               key={item.id}
@@ -88,8 +97,8 @@ export const UncheckedItemsList = ({ boardId, categories }: UncheckedItemsListPr
               isToggling={isItemToggling(item.id)}
             />
           ))}
-        </VStack>
-      </Card.Body>
-    </Card.Root>
+        </Stack>
+      </CardContent>
+    </Card>
   );
 };

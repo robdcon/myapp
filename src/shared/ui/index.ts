@@ -5,3 +5,5 @@ export type { BoardItemRowProps } from './components/BoardItemRow';
 export { ErrorBoundary } from './error-boundary/ErrorBoundary';
 
 export { ErrorAlert } from './components/ErrorAlert';
+export { appTheme } from './theme';
+export { PageHeader } from './components/PageHeader';

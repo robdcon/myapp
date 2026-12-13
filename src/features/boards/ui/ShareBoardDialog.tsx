@@ -1,16 +1,14 @@
 'use client';
 
-import { useState } from 'react';
-import {
-  Box,
-  Input,
-  Button,
-  VStack,
-  HStack,
-  Text,
-  Badge,
-  Spinner,
-} from '@chakra-ui/react';
+import { useState, type KeyboardEvent } from 'react';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import Chip from '@mui/material/Chip';
+import CircularProgress from '@mui/material/CircularProgress';
+import MenuItem from '@mui/material/MenuItem';
+import Stack from '@mui/material/Stack';
+import TextField from '@mui/material/TextField';
+import Typography from '@mui/material/Typography';
 import {
   DialogRoot,
   DialogContent,
@@ -21,14 +19,6 @@ import {
   DialogCloseTrigger,
 } from '@/components/ui/dialog';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
-import {
-  SelectRoot,
-  SelectTrigger,
-  SelectContent,
-  SelectItem,
-  SelectValueText,
-} from '@/components/ui/select';
-import { createListCollection } from '@chakra-ui/react';
 import { useQuery, useMutation } from '@apollo/client/react';
 import {
   GET_BOARD_SHARES_QUERY,
@@ -45,13 +35,11 @@ interface ShareBoardDialogProps {
   boardName: string;
 }
 
-const permissionItems = createListCollection({
-  items: [
-    { label: 'Can view', value: PermissionLevel.VIEW },
-    { label: 'Can edit', value: PermissionLevel.EDIT },
-    { label: 'Admin', value: PermissionLevel.ADMIN },
-  ],
-});
+const permissionItems = [
+  { label: 'Can view', value: PermissionLevel.VIEW },
+  { label: 'Can edit', value: PermissionLevel.EDIT },
+  { label: 'Admin', value: PermissionLevel.ADMIN },
+];
 
 interface BoardSharesData {
   boardShares: BoardShare[];
@@ -64,7 +52,7 @@ export function ShareBoardDialog({
   boardName,
 }: ShareBoardDialogProps) {
   const [email, setEmail] = useState('');
-  const [permission, setPermission] = useState<string[]>([PermissionLevel.EDIT]);
+  const [permission, setPermission] = useState<string>(PermissionLevel.EDIT);
   const [error, setError] = useState('');
   const [shareToRemove, setShareToRemove] = useState<string | null>(null);
 
@@ -107,7 +95,7 @@ export function ShareBoardDialog({
         variables: {
           boardId,
           email: email.trim(),
-          permission: permission[0] as PermissionLevel,
+          permission: permission as PermissionLevel,
         },
       });
     } catch (err) {
@@ -153,181 +141,178 @@ export function ShareBoardDialog({
         </DialogHeader>
 
         <DialogBody>
-          <VStack gap={6} align="stretch">
+          <Stack spacing={6}>
             {/* Share Form */}
             <Box>
-              <Text fontSize="sm" fontWeight="medium" mb={2}>
+              <Typography variant="body2" sx={{ fontWeight: 500, mb: 2 }}>
                 Invite someone to collaborate
-              </Text>
-              <VStack gap={3} align="stretch">
-                <Input
+              </Typography>
+              <Stack spacing={3}>
+                <TextField
+                  type="email"
+                  label="Email address"
                   placeholder="Enter email address"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  onKeyDown={(e) => {
+                  onKeyDown={(e: KeyboardEvent<HTMLInputElement>) => {
                     if (e.key === 'Enter') {
                       handleShare();
                     }
                   }}
                 />
 
-                <HStack>
-                  <Box flex={1}>
-                    <SelectRoot
-                      collection={permissionItems}
-                      value={permission}
-                      onValueChange={(e) => setPermission(e.value)}
-                      size="sm"
-                    >
-                      <SelectTrigger>
-                        <SelectValueText placeholder="Select permission" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {permissionItems.items.map((item) => (
-                          <SelectItem key={item.value} item={item}>
-                            {item.label}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </SelectRoot>
-                  </Box>
+                <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
+                  <TextField
+                    select
+                    label="Permission"
+                    value={permission}
+                    onChange={(event) => setPermission(event.target.value)}
+                    size="small"
+                    fullWidth
+                  >
+                    {permissionItems.map((item) => (
+                      <MenuItem key={item.value} value={item.value}>
+                        {item.label}
+                      </MenuItem>
+                    ))}
+                  </TextField>
 
                   <Button
-                    colorPalette="appPrimary"
                     onClick={handleShare}
                     disabled={sharing || !email.trim()}
+                    sx={{ whiteSpace: 'nowrap' }}
                   >
-                    {sharing ? <Spinner size="sm" /> : 'Share'}
+                    {sharing ? <CircularProgress size={18} color="inherit" /> : 'Share'}
                   </Button>
-                </HStack>
+                </Stack>
 
                 {error && (
-                  <Text color="red.500" fontSize="sm">
+                  <Typography color="error" variant="body2">
                     {error}
-                  </Text>
+                  </Typography>
                 )}
-              </VStack>
+              </Stack>
             </Box>
 
             {/* Current Shares */}
             <Box>
-              <Text fontSize="sm" fontWeight="medium" mb={3}>
+              <Typography variant="body2" sx={{ mb: 3, fontWeight: 500 }}>
                 People with access
-              </Text>
+              </Typography>
 
               {loading ? (
-                <HStack justify="center" py={4}>
-                  <Spinner size="sm" />
-                </HStack>
+                <Stack direction="row" sx={{ justifyContent: 'center', py: 4 }}>
+                  <CircularProgress size={18} />
+                </Stack>
               ) : (
-                <VStack gap={2} align="stretch">
+                <Stack spacing={2}>
                   {data?.boardShares?.length === 0 ? (
-                    <Text color="gray.500" fontSize="sm" textAlign="center" py={4}>
+                    <Typography
+                      color="text.secondary"
+                      variant="body2"
+                      align="center"
+                      sx={{ py: 4 }}
+                    >
                       No one else has access yet
-                    </Text>
+                    </Typography>
                   ) : (
                     data?.boardShares?.map((share: BoardShare) => (
-                      <HStack
+                      <Stack
                         key={share.id}
-                        p={3}
-                        bg="gray.50"
-                        _dark={{ bg: 'gray.800' }}
-                        borderRadius="md"
-                        justify="space-between"
+                        direction="row"
+                        sx={{
+                          p: 1.5,
+                          bgcolor: 'action.hover',
+                          borderRadius: 1,
+                          justifyContent: 'space-between',
+                          alignItems: 'center',
+                        }}
                       >
-                        <Box flex={1}>
-                          <Text fontWeight="medium" fontSize="sm">
+                        <Box sx={{ flex: 1, minWidth: 0 }}>
+                          <Typography sx={{ fontWeight: 500 }} variant="body2">
                             {share.shared_with_user_name || share.shared_with_user_email}
-                          </Text>
+                          </Typography>
                           {share.shared_with_user_name && (
-                            <Text fontSize="xs" color="gray.500">
+                            <Typography variant="caption" color="text.secondary">
                               {share.shared_with_user_email}
-                            </Text>
+                            </Typography>
                           )}
                         </Box>
 
-                        <HStack gap={2}>
-                          <SelectRoot
-                            collection={permissionItems}
-                            value={[share.permission_level]}
-                            onValueChange={(e) =>
+                        <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+                          <TextField
+                            select
+                            label={`Permission for ${share.shared_with_user_name || share.shared_with_user_email}`}
+                            value={share.permission_level}
+                            onChange={(event) =>
                               handleUpdatePermission(
                                 share.id,
-                                e.value[0] as PermissionLevel
+                                event.target.value as PermissionLevel
                               )
                             }
                             disabled={updating}
-                            size="sm"
-                            width="140px"
+                            size="small"
+                            sx={{ minWidth: 140 }}
                           >
-                            <SelectTrigger>
-                              <SelectValueText />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {permissionItems.items.map((item) => (
-                                <SelectItem key={item.value} item={item}>
-                                  {item.label}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </SelectRoot>
+                            {permissionItems.map((item) => (
+                              <MenuItem key={item.value} value={item.value}>
+                                {item.label}
+                              </MenuItem>
+                            ))}
+                          </TextField>
 
                           <Button
                             aria-label={`Remove access for ${share.shared_with_user_name || share.shared_with_user_email}`}
-                            size="sm"
-                            variant="ghost"
-                            colorPalette="red"
+                            size="small"
+                            color="error"
                             onClick={() => handleRemoveShare(share.id)}
                             disabled={removing}
-                            px={2}
+                            sx={{ minWidth: 32, px: 1 }}
                           >
                             <span aria-hidden="true">✕</span>
                           </Button>
-                        </HStack>
-                      </HStack>
+                        </Stack>
+                      </Stack>
                     ))
                   )}
-                </VStack>
+                </Stack>
               )}
             </Box>
 
             {/* Permission Descriptions */}
-            <Box bg="gray.50" _dark={{ bg: 'gray.800' }} p={3} borderRadius="md">
-              <Text fontSize="xs" fontWeight="medium" mb={2}>
-                Permission levels:
-              </Text>
-              <VStack
-                gap={1}
-                align="stretch"
-                fontSize="xs"
-                color="gray.600"
-                _dark={{ color: 'gray.400' }}
+            <Box sx={{ bgcolor: 'action.hover', p: 1.5, borderRadius: 1 }}>
+              <Typography
+                variant="caption"
+                sx={{ display: 'block', mb: 1, fontWeight: 500 }}
               >
-                <HStack>
-                  <Badge colorPalette="gray" size="sm">
-                    VIEW
-                  </Badge>
-                  <Text>Can only view the board and items (read-only)</Text>
-                </HStack>
-                <HStack>
-                  <Badge colorPalette="blue" size="sm">
-                    EDIT
-                  </Badge>
-                  <Text>Can view, create, update, and delete items</Text>
-                </HStack>
-                <HStack>
-                  <Badge colorPalette="purple" size="sm">
-                    ADMIN
-                  </Badge>
-                  <Text>Can do everything including sharing the board</Text>
-                </HStack>
-              </VStack>
+                Permission levels:
+              </Typography>
+              <Stack spacing={1}>
+                <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+                  <Chip label="VIEW" size="small" />
+                  <Typography variant="caption">
+                    Can only view the board and items (read-only)
+                  </Typography>
+                </Stack>
+                <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+                  <Chip label="EDIT" size="small" color="info" />
+                  <Typography variant="caption">
+                    Can view, create, update, and delete items
+                  </Typography>
+                </Stack>
+                <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+                  <Chip label="ADMIN" size="small" color="secondary" />
+                  <Typography variant="caption">
+                    Can do everything including sharing the board
+                  </Typography>
+                </Stack>
+              </Stack>
             </Box>
-          </VStack>
+          </Stack>
         </DialogBody>
 
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>
+          <Button variant="outlined" onClick={onClose}>
             Done
           </Button>
         </DialogFooter>
@@ -341,7 +326,7 @@ export function ShareBoardDialog({
         message="Are you sure you want to remove this person's access to the board?"
         confirmText="Remove"
         cancelText="Cancel"
-        confirmColorPalette="red"
+        confirmColor="error"
       />
     </DialogRoot>
   );

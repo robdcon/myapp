@@ -1,6 +1,6 @@
 'use client';
 
-import { Button } from '@chakra-ui/react';
+import MuiButton from '@mui/material/Button';
 import {
   DialogRoot,
   DialogContent,
@@ -19,7 +19,7 @@ interface ConfirmDialogProps {
   message: string;
   confirmText?: string;
   cancelText?: string;
-  confirmColorPalette?: string;
+  confirmColor?: 'error' | 'primary';
   isLoading?: boolean;
 }
 
@@ -31,7 +31,7 @@ export function ConfirmDialog({
   message,
   confirmText = 'Confirm',
   cancelText = 'Cancel',
-  confirmColorPalette = 'red',
+  confirmColor = 'error',
   isLoading = false,
 }: ConfirmDialogProps) {
   const handleConfirm = () => {
@@ -44,18 +44,18 @@ export function ConfirmDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
-          <DialogCloseTrigger />
+          <DialogCloseTrigger onClick={onClose} />
         </DialogHeader>
 
         <DialogBody>{message}</DialogBody>
 
         <DialogFooter>
-          <Button variant="outline" onClick={onClose} disabled={isLoading}>
+          <MuiButton variant="outlined" onClick={onClose} disabled={isLoading}>
             {cancelText}
-          </Button>
-          <Button colorPalette={confirmColorPalette} onClick={handleConfirm} loading={isLoading}>
+          </MuiButton>
+          <MuiButton color={confirmColor} onClick={handleConfirm} disabled={isLoading}>
             {confirmText}
-          </Button>
+          </MuiButton>
         </DialogFooter>
       </DialogContent>
     </DialogRoot>
