@@ -1,7 +1,11 @@
 'use client';
 
 import React from 'react';
-import { Box, Flex, VStack, HStack, Text, Badge, Button } from '@/components/ui/mui-compat';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import Chip from '@mui/material/Chip';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import type { Item } from '@/src/entities/item';
 
@@ -146,66 +150,69 @@ export const CalendarEventItem = React.memo(function CalendarEventItem({
   return (
     <>
       <Box
-        p={4}
-        bg="purple.50"
-        borderLeft="4px"
-        borderColor="purple.500"
-        _hover={{ bg: 'purple.100' }}
-        transition="all 0.2s ease"
-        position="relative"
         className="event-item-row"
+        sx={{
+          p: 2,
+          bgcolor: 'action.hover',
+          borderLeft: 4,
+          borderColor: 'secondary.main',
+          '&:hover': { bgcolor: 'action.selected' },
+          transition: 'all 0.2s ease',
+          position: 'relative',
+        }}
       >
-        <Flex justify="space-between" align="flex-start" gap={4}>
-          <VStack align="start" gap={2} flex={1}>
+        <Stack
+          direction="row"
+          spacing={2}
+          sx={{ justifyContent: 'space-between', alignItems: 'flex-start' }}
+        >
+          <Stack spacing={2} sx={{ alignItems: 'flex-start', flex: 1 }}>
             {/* Event Title */}
-            <HStack gap={2}>
-              <Badge colorPalette="purple" size="sm">
-                Event
-              </Badge>
-              <Text fontWeight="semibold" fontSize="md">
-                {item.name}
-              </Text>
-            </HStack>
+            <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+              <Chip label="Event" color="secondary" size="small" />
+              <Typography sx={{ fontWeight: 600 }}>{item.name}</Typography>
+            </Stack>
 
             {/* Event Date/Time */}
             {eventDate && (
-              <Text fontSize="sm" color="gray.700" fontWeight="medium">
+              <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 500 }}>
                 {eventDate}
-              </Text>
+              </Typography>
             )}
 
             {/* Event Location (stored in details) */}
             {item.details && (
-              <HStack gap={2}>
-                <Text fontSize="sm" color="gray.600">
+              <Stack direction="row" spacing={1}>
+                <Typography variant="body2" color="text.secondary">
                   📍 {item.details}
-                </Text>
-              </HStack>
+                </Typography>
+              </Stack>
             )}
 
             {/* Event Description Toggle */}
             {hasDescription && (
               <Box>
                 <Button
-                  size="xs"
-                  variant="ghost"
-                  colorPalette="purple"
+                  size="small"
+                  variant="text"
+                  color="secondary"
                   onClick={() => setShowDescription(!showDescription)}
                 >
                   {showDescription ? 'Hide' : 'Show'} Description
                 </Button>
                 {showDescription && (
-                  <Text
-                    fontSize="sm"
-                    color="gray.700"
-                    mt={2}
-                    p={2}
-                    bg="white"
-                    borderRadius="md"
-                    whiteSpace="pre-wrap"
+                  <Typography
+                    variant="body2"
+                    sx={{
+                      mt: 2,
+                      p: 2,
+                      bgcolor: 'background.paper',
+                      borderRadius: 1,
+                      whiteSpace: 'pre-wrap',
+                    }}
                   >
                     {item.event_description}
-                  </Text>
+                  </Typography>
                 )}
               </Box>
             )}
@@ -218,20 +225,20 @@ export const CalendarEventItem = React.memo(function CalendarEventItem({
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <Button size="xs" colorPalette="blue" variant="outline">
+                  <Button size="small" color="info" variant="outlined">
                     View in Google Calendar →
                   </Button>
                 </a>
               </Box>
             )}
-          </VStack>
+          </Stack>
 
           {/* Action Buttons */}
-          <HStack gap={2}>
+          <Stack direction="row" spacing={1}>
             <Button
-              size="sm"
-              variant="outline"
-              colorPalette="appPrimary"
+              size="small"
+              variant="outlined"
+              color="primary"
               onClick={handleEditClick}
               data-edit-button
             >
@@ -239,17 +246,17 @@ export const CalendarEventItem = React.memo(function CalendarEventItem({
             </Button>
             {onDelete && (
               <Button
-                size="sm"
-                variant="outline"
-                colorPalette="red"
+                size="small"
+                variant="outlined"
+                color="error"
                 onClick={handleDeleteClick}
                 data-delete-button
               >
                 Delete
               </Button>
             )}
-          </HStack>
-        </Flex>
+          </Stack>
+        </Stack>
       </Box>
 
       {/* Delete Confirmation Dialog */}
@@ -259,7 +266,7 @@ export const CalendarEventItem = React.memo(function CalendarEventItem({
         onConfirm={handleConfirmDelete}
         title="Delete Event Item"
         message={`Are you sure you want to delete "${item.name}"? This will remove it from the board but not from your Google Calendar.`}
-        confirmColorPalette="red"
+        confirmColor="error"
       />
     </>
   );

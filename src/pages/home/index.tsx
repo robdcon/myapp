@@ -1,55 +1,56 @@
 import { auth0 } from '@/src/shared/lib/auth0';
 import { DashboardShell } from '@/src/widgets/dashboard-shell';
 import { BoardsDashboard } from './ui/BoardsDashboard';
-import {
-  Button,
-  VStack,
-  Box,
-  Heading,
-  Container,
-  Text,
-  Badge,
-} from '@/components/ui/mui-compat';
 import Link from 'next/link';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import Chip from '@mui/material/Chip';
+import Container from '@mui/material/Container';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
 
 export async function Home() {
   const session = await auth0.getSession();
 
   if (!session) {
     return (
-      <Container maxW="container.sm" centerContent py={20}>
-        <Box textAlign="center">
-          <Badge
-            colorPalette="appPrimary"
-            size="lg"
-            mb={4}
-            px={3}
-            py={1}
-            borderRadius="full"
-          >
-            Collaborative Board Manager
-          </Badge>
-          <Heading size="3xl" mb={4} color="appPrimary.700">
+      <Container maxWidth="sm" className="main" sx={{ py: 10 }}>
+        <Box className="box" sx={{ textAlign: 'center' }}>
+          <Chip
+            label="Collaborative Board Manager"
+            color="primary"
+            sx={{ mb: 4, px: 1, borderRadius: 999 }}
+          />
+          <Typography variant="h3" component="h1" sx={{ mb: 4, color: 'primary.dark' }}>
             Organise Everything Together
-          </Heading>
-          <Text color="gray.600" fontSize="lg" mb={8} maxW="380px" mx="auto">
+          </Typography>
+          <Typography
+            color="text.secondary"
+            variant="h6"
+            sx={{ mb: 8, maxWidth: 380, mx: 'auto' }}
+          >
             Create shared checklists, notice boards, and event boards. Check items off in
             real time — perfect for families, teams, and projects.
-          </Text>
-          <VStack gap={4}>
-            <Button asChild colorPalette="appPrimary" size="lg" width="200px">
-              <Link href="/auth/login?screen_hint=signup">Sign up free</Link>
+          </Typography>
+          <Stack spacing={2} sx={{ alignItems: 'center' }}>
+            <Button
+              component={Link}
+              href="/auth/login?screen_hint=signup"
+              size="large"
+              sx={{ width: 200 }}
+            >
+              Sign up free
             </Button>
             <Button
-              asChild
-              colorPalette="appPrimary"
-              variant="outline"
-              size="lg"
-              width="200px"
+              component={Link}
+              href="/auth/login"
+              variant="outlined"
+              size="large"
+              sx={{ width: 200 }}
             >
-              <Link href="/auth/login">Log in</Link>
+              Log in
             </Button>
-          </VStack>
+          </Stack>
         </Box>
       </Container>
     );

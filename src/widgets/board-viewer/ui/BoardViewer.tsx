@@ -471,6 +471,7 @@ export function BoardViewer({ boardId }: Readonly<BoardViewerWidgetProps>) {
                   <Box className="BoardItems">
                     <Stack
                       divider={<Box sx={{ borderBottom: 1, borderColor: 'divider' }} />}
+                      className="BoardItemsStack"
                     >
                       {categoryItems.map((item: Item) => {
                         // Render CalendarEventItem for items with google_event_id

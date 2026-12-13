@@ -51,20 +51,20 @@ applyTo: '**/*'
 ✅ AI: *then implements after approval*
 ```
 
-# Chakra UI v3 Rules
+# Material UI Rules
 
-This project uses Chakra UI v3. Follow these rules:
+This project uses Material UI with a shared turquoise theme. Follow these rules:
 
-1. Import from `@chakra-ui/react`: `Alert`, `Avatar`, `Button`, `Card`, `Field`, `Table`, etc.
-2. Import from `components/ui`: `Checkbox`, `Drawer`, `Radio`, `Menu`, `Dialog`, `Tooltip`, etc.
-3. Use `toaster.create()` instead of `useToast()`.
-4. `Modal` is now `Dialog` with different props.
-5. Boolean props changed: `isOpen` → `open`, `isDisabled` → `disabled`.
-6. `colorScheme` → `colorPalette`.
-7. Button icons are children, not props.
-8. Always use `VStack`/`HStack`, not `Stack`.
-9. Use compound components for complex components.
-10. Check the Chakra UI v3 migration guide for component-specific changes.
+1. Import UI components from `@mui/material` and icons from `@mui/icons-material`.
+2. Use `sx` and theme palette tokens for component-local styling.
+3. Use MUI `Stack` with `direction="row"` for horizontal layouts and its default
+   column direction for vertical layouts.
+4. Prefer `TextField` (including its `select` variant) for accessible form fields.
+5. Use MUI `Dialog` for modal interactions; preserve focus, Escape, and backdrop behavior.
+6. Use semantic palette values (`primary`, `secondary`, `error`, `success`, `info`) rather
+   than hard-coded colors.
+7. Give every icon-only button an accessible name.
+8. Use the shared `toaster.create()` API for transient notifications.
 
 # Architecture Overview
 
@@ -74,7 +74,7 @@ This project uses Chakra UI v3. Follow these rules:
 - **GraphQL API** (Apollo Server + Client) at `/api/graphql`
 - **PostgreSQL** database with direct `pg` connections
 - **Auth0** for authentication (session-based)
-- **Chakra UI v3** for components + custom turquoise theme
+- **Material UI** for components + shared turquoise theme
 
 ## Feature-Sliced Design (FSD) Structure
 
@@ -132,59 +132,15 @@ Set `ENABLE_TEST_MODE=true` in `.env`, then use header:
 x-test-user-id: google-oauth2|YOUR_AUTH0_ID
 ```
 
-## Chakra UI v3 Rules
+## Material UI Component Rules
 
-### Component Imports
-
-- **From @chakra-ui/react:** Button, Card, Field, Table, Alert, Avatar
-- **From components/ui:** Dialog, Tooltip, Select, ConfirmDialog, CloseButton
-
-### API Changes from v2
-
-- `isOpen → open`, `isDisabled → disabled`
-- `colorScheme → colorPalette`
-- `useToast() → toaster.create()`
-- Modal → Dialog (different props)
-- Button icons are children, not props
-- **Always use VStack/HStack**, never Stack
-
-### Theme System
-
-Use semantic colors defined in `theme.ts`:
-
-- `colorPalette="appPrimary"` (dark cyan `#219591`)
-- `colorPalette="appSecondary"` (tropical teal `#27b2b5`)
-- Never hardcode hex colors - use theme tokens or CSS variables
-
-### Select Component Pattern
-
-```tsx
-import {
-  SelectRoot,
-  SelectTrigger,
-  SelectContent,
-  SelectItem,
-  SelectValueText,
-} from '@/components/ui/select';
-import { createListCollection } from '@chakra-ui/react';
-
-const items = createListCollection({
-  items: [{ label: 'Option 1', value: 'opt1' }],
-});
-
-<SelectRoot collection={items} value={value} onValueChange={(e) => setValue(e.value)}>
-  <SelectTrigger>
-    <SelectValueText />
-  </SelectTrigger>
-  <SelectContent>
-    {items.items.map((item) => (
-      <SelectItem key={item.value} item={item}>
-        {item.label}
-      </SelectItem>
-    ))}
-  </SelectContent>
-</SelectRoot>;
-```
+- Import components from `@mui/material` and icons from `@mui/icons-material`.
+- Use `sx` and semantic theme tokens for local styling.
+- Build horizontal/vertical layouts with MUI `Stack` and `direction`.
+- Prefer `TextField` (including `select`) for labeled form controls.
+- Use MUI `Dialog` and retain keyboard dismissal, focus management, and focus return.
+- Use shared `toaster.create()` for transient feedback.
+- Icon-only controls must have an accessible name.
 
 ## Development Workflows
 
@@ -217,14 +173,22 @@ await pool.query('SELECT ...', [param1, param2]);
 
 ### Form Modals
 
-Forms are **floating modals** (fixed position) to prevent scroll-away issues:
+Use MUI `Dialog` so focus, keyboard dismissal, and responsive sizing are handled
+consistently:
 
 ```tsx
-<Box position="fixed" inset={0} bg="blackAlpha.600" zIndex={1000}>
-  <Box position="absolute" top="50%" left="50%" transform="translate(-50%, -50%)">
-    {/* Form content */}
+<Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
+  <DialogTitle>Edit item</DialogTitle>
+  <Box component="form" onSubmit={handleSubmit}>
+    <DialogContent>
+      <TextField label="Item name" value={name} onChange={handleNameChange} required fullWidth />
+    </DialogContent>
+    <DialogActions>
+      <Button onClick={onClose}>Cancel</Button>
+      <Button type="submit">Save</Button>
+    </DialogActions>
   </Box>
-</Box>
+</Dialog>
 ```
 
 ### Confirmation Dialogs
@@ -239,7 +203,7 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog';
   onConfirm={handleAction}
   title="Confirm Action"
   message="Are you sure?"
-  confirmColorPalette="red"
+  confirmColor="error"
 />;
 ```
 

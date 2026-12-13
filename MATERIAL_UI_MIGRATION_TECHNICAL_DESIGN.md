@@ -28,27 +28,13 @@ src/widgets/board-viewer/*
 
 ## Dependencies
 
-Add the latest compatible packages for:
-
-- `@mui/material`
-- `@mui/icons-material`
-- `@emotion/react`
-- `@emotion/styled`
-- `@mui/material-nextjs`
-
-Remove after migration:
-
-- `@chakra-ui/react`
-- `@chakra-ui/next-js`
-- `next-themes`
-- `react-icons`
-
-Do not add MUI X packages unless a concrete component requirement requires them.
-The final package installation must update `package-lock.json`.
+The MUI packages, Emotion, and App Router integration are already installed. Do not
+duplicate them or add MUI X packages unless a concrete requirement proves a standard
+component insufficient.
 
 ## Provider and Theme
 
-Replace `components/ui/provider.tsx` and the Chakra provider composition with:
+Use the existing root provider and theme composition:
 
 - MUI `AppRouterCacheProvider` for Emotion SSR in the App Router.
 - MUI `CssVarsProvider` or `ThemeProvider` with CSS variables for light/dark mode.
@@ -67,27 +53,22 @@ Theme baseline:
 - Standard MUI typography, spacing, radii, and elevation
 - Light and dark palettes via MUI CSS variables
 
-The migration will not reuse the Chakra palette implementation or
-`theme.ts` configuration.
+The application theme lives in `src/shared/ui/theme.ts` and uses MUI CSS variables.
 
 ## Shared UI Component Strategy
 
 Create MUI-backed shared components through existing FSD barrel exports.
-Replace direct Chakra imports before removing Chakra:
+Replace all compatibility wrappers with native MUI and focused shared components:
 
-| Current pattern | MUI target |
-| --- | --- |
-| Chakra `Box`, `Flex`, `Container` | MUI `Box`, `Stack`, `Container` |
-| Chakra `VStack`, `HStack` | MUI `Stack` |
-| Chakra `Heading`, `Text` | MUI `Typography` |
-| Chakra `Button`, `IconButton` | MUI `Button`, `IconButton` |
-| Chakra `Input`, `Textarea` | MUI `TextField` |
-| Chakra `Dialog` | MUI `Dialog` |
-| Chakra `Select` | MUI `Select` or `TextField select` |
-| Chakra `Alert` | MUI `Alert` |
-| Chakra toaster | MUI `Snackbar`/`Alert` or shared MUI wrapper |
-| Chakra `Tooltip` | MUI `Tooltip` |
-| Chakra `Spinner` | MUI `CircularProgress` |
+| UI concern         | MUI target                                             |
+| ------------------ | ------------------------------------------------------ |
+| Layout and spacing | MUI `Box`, `Stack`, and `Container` with `sx`          |
+| Text hierarchy     | MUI `Typography`                                       |
+| Actions            | MUI `Button` and `IconButton`                          |
+| Form fields        | MUI `TextField` and `TextField select`                 |
+| Modal interactions | MUI `Dialog`                                           |
+| Feedback           | MUI `Alert`, shared `Snackbar`, and `CircularProgress` |
+| Help text          | MUI `Tooltip`                                          |
 
 Prefer MUI `sx` props for local layout. Use `styled()` only for repeated variants
 or components that need a clear reusable API.
@@ -100,12 +81,12 @@ or components that need a clear reusable API.
 4. Migrate the board-detail viewer.
 5. Migrate dialogs, forms, selects, confirmations, and alerts.
 6. Migrate calendar and barcode surfaces.
-7. Remove the Chakra provider, wrappers, theme files, obsolete MCP/theme tooling,
+7. Remove retired-system providers, wrappers, and obsolete MCP/theme tooling,
    and dependencies.
 8. Run build and test verification.
 
 Temporary dual-provider compatibility may exist only on migration branches.
-The merge result must contain no Chakra imports.
+The merge result must contain no retired-system imports.
 
 ## Accessibility
 
@@ -149,5 +130,5 @@ The implementation is complete when:
 - `npm run test:run` passes.
 - Manual desktop and mobile smoke tests pass.
 - Core behavior is unchanged outside migration-tied UX fixes.
-- `rg "@chakra-ui|@chakra-ui/next-js|next-themes|react-icons" package.json src app components` returns no runtime matches.
-- Chakra and obsolete design-token/MCP files are removed.
+- No retired-system names or packages remain in tracked repository files.
+- Obsolete design-token/MCP files are removed.

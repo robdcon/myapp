@@ -1,6 +1,6 @@
 'use client';
 
-import { IconButton } from '@/components/ui/mui-compat';
+import IconButton from '@mui/material/IconButton';
 import { Tooltip } from '@/components/ui/tooltip';
 import QrCodeScanner from '@mui/icons-material/QrCodeScanner';
 
@@ -16,9 +16,8 @@ export function ScanButton({ onClick, disabled = false }: ScanButtonProps) {
         aria-label="Scan barcode"
         onClick={onClick}
         disabled={disabled}
-        colorPalette="appPrimary"
-        variant="outline"
-        size="md"
+        color="primary"
+        size="medium"
       >
         <QrCodeScanner />
       </IconButton>

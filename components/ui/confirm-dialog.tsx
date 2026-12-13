@@ -19,7 +19,7 @@ interface ConfirmDialogProps {
   message: string;
   confirmText?: string;
   cancelText?: string;
-  confirmColorPalette?: string;
+  confirmColor?: 'error' | 'primary';
   isLoading?: boolean;
 }
 
@@ -31,7 +31,7 @@ export function ConfirmDialog({
   message,
   confirmText = 'Confirm',
   cancelText = 'Cancel',
-  confirmColorPalette = 'red',
+  confirmColor = 'error',
   isLoading = false,
 }: ConfirmDialogProps) {
   const handleConfirm = () => {
@@ -53,11 +53,7 @@ export function ConfirmDialog({
           <MuiButton variant="outlined" onClick={onClose} disabled={isLoading}>
             {cancelText}
           </MuiButton>
-          <MuiButton
-            color={confirmColorPalette === 'red' ? 'error' : 'primary'}
-            onClick={handleConfirm}
-            disabled={isLoading}
-          >
+          <MuiButton color={confirmColor} onClick={handleConfirm} disabled={isLoading}>
             {confirmText}
           </MuiButton>
         </DialogFooter>

@@ -18,13 +18,21 @@ export interface DialogRootProps {
   size?: string;
 }
 
-export function DialogRoot({ open = false, onOpenChange, children }: DialogRootProps) {
+export function DialogRoot({
+  open = false,
+  onOpenChange,
+  children,
+  size = 'sm',
+}: DialogRootProps) {
+  const maxWidth =
+    size === 'xs' ? 'xs' : size === 'md' ? 'md' : size === 'lg' ? 'lg' : 'sm';
+
   return (
     <MuiDialog
       open={open}
       onClose={() => onOpenChange?.({ open: false })}
       fullWidth
-      maxWidth="sm"
+      maxWidth={maxWidth}
     >
       <DialogCloseContext.Provider value={() => onOpenChange?.({ open: false })}>
         {children}

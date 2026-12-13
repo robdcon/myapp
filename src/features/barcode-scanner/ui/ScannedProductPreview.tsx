@@ -1,7 +1,13 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
-import { Box, VStack, HStack, Text, Button, Input, Image, Badge } from '@/components/ui/mui-compat';
+import { useState, useEffect } from 'react';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import Chip from '@mui/material/Chip';
+import MenuItem from '@mui/material/MenuItem';
+import Stack from '@mui/material/Stack';
+import TextField from '@mui/material/TextField';
+import Typography from '@mui/material/Typography';
 import {
   DialogRoot,
   DialogContent,
@@ -11,15 +17,6 @@ import {
   DialogFooter,
   DialogCloseTrigger,
 } from '@/components/ui/dialog';
-import {
-  SelectRoot,
-  SelectTrigger,
-  SelectContent,
-  SelectItem,
-  SelectValueText,
-} from '@/components/ui/select';
-import { Field } from '@/components/ui/field';
-import { createListCollection } from '@/components/ui/mui-compat';
 import { DEFAULT_CATEGORY } from '@/src/shared';
 import DocumentScanner from '@mui/icons-material/DocumentScanner';
 import Inventory2Outlined from '@mui/icons-material/Inventory2Outlined';
@@ -46,14 +43,7 @@ export function ScannedProductPreview({
 }: ScannedProductPreviewProps) {
   const [name, setName] = useState('');
   const [details, setDetails] = useState('');
-  const [category, setCategory] = useState<string[]>([]);
-  const categoryCollection = useMemo(
-    () =>
-      createListCollection({
-        items: categories.map((value) => ({ label: value, value })),
-      }),
-    [categories]
-  );
+  const [category, setCategory] = useState('');
 
   // Reset form when result changes
   useEffect(() => {
@@ -65,17 +55,17 @@ export function ScannedProductPreview({
       if (result.product.quantity) detailParts.push(result.product.quantity);
       setDetails(detailParts.join(' - '));
       const mappedCategory = result.product.category || DEFAULT_CATEGORY;
-      setCategory(categories.includes(mappedCategory) ? [mappedCategory] : []);
+      setCategory(categories.includes(mappedCategory) ? mappedCategory : '');
     } else if (result && !result.found) {
       setName('');
       setDetails('');
-      setCategory(categories.includes(DEFAULT_CATEGORY) ? [DEFAULT_CATEGORY] : []);
+      setCategory(categories.includes(DEFAULT_CATEGORY) ? DEFAULT_CATEGORY : '');
     }
   }, [result, categories]);
 
   const handleAdd = () => {
     if (!name.trim()) return;
-    onAdd(name.trim(), details.trim(), category[0] || '');
+    onAdd(name.trim(), details.trim(), category);
   };
 
   const productFound = result?.found && result?.product;
@@ -94,123 +84,139 @@ export function ScannedProductPreview({
         </DialogHeader>
 
         <DialogBody>
-          <VStack gap={4} align="stretch">
+          <Stack spacing={2}>
             {/* Product image and info */}
             {productFound && (
-              <HStack gap={4} align="start">
+              <Stack direction="row" spacing={2} sx={{ alignItems: 'flex-start' }}>
                 {result.product?.imageUrl ? (
-                  <Image
+                  <Box
+                    component="img"
                     src={result.product.imageUrl}
                     alt={result.product.name}
-                    boxSize="80px"
-                    objectFit="contain"
-                    borderRadius="md"
-                    bg="gray.100"
+                    sx={{
+                      width: 80,
+                      height: 80,
+                      objectFit: 'contain',
+                      borderRadius: 1,
+                      bgcolor: 'action.hover',
+                    }}
                   />
                 ) : (
                   <Box
-                    boxSize="80px"
-                    bg="gray.100"
-                    borderRadius="md"
-                    display="flex"
-                    alignItems="center"
-                    justifyContent="center"
+                    sx={{
+                      width: 80,
+                      height: 80,
+                      bgcolor: 'action.hover',
+                      borderRadius: 1,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
                   >
                     <Inventory2Outlined sx={{ fontSize: 32, color: 'text.secondary' }} />
                   </Box>
                 )}
-                <VStack align="start" gap={1} flex={1}>
-                  <Badge colorPalette="green" size="sm">
-                    {result.source === 'open_food_facts'
-                      ? 'Open Food Facts'
-                      : 'UPCitemdb'}
-                  </Badge>
-                  <Text fontSize="xs" color="gray.500">
+                <Stack spacing={1} sx={{ alignItems: 'flex-start', flex: 1 }}>
+                  <Chip
+                    label={
+                      result.source === 'open_food_facts'
+                        ? 'Open Food Facts'
+                        : 'UPCitemdb'
+                    }
+                    color="success"
+                    size="small"
+                  />
+                  <Typography variant="caption" color="text.secondary">
                     Barcode: {result.barcode}
-                  </Text>
-                </VStack>
-              </HStack>
+                  </Typography>
+                </Stack>
+              </Stack>
             )}
 
             {!productFound && result && (
               <Box
-                p={4}
-                bg="orange.50"
-                borderRadius="md"
-                borderWidth="1px"
-                borderColor="orange.200"
+                sx={{
+                  p: 2,
+                  bgcolor: 'warning.light',
+                  borderRadius: 1,
+                  border: 1,
+                  borderColor: 'warning.main',
+                }}
               >
-                <Text color="orange.700" fontSize="sm">
+                <Typography color="warning.dark" variant="body2">
                   No product found for barcode: {result.barcode}
-                </Text>
-                <Text color="orange.600" fontSize="xs" mt={1}>
+                </Typography>
+                <Typography
+                  color="warning.dark"
+                  variant="caption"
+                  sx={{ mt: 1, display: 'block' }}
+                >
                   You can still add this item manually below.
-                </Text>
+                </Typography>
               </Box>
             )}
 
             {/* Editable fields */}
-            <Field label="Item Name" required>
-              <Input
-                placeholder="Enter item name"
-                value={name}
-                onChange={(e: { target: { value: string } }) => setName(e.target.value)}
-                disabled={isAdding}
-                autoFocus={!productFound}
-              />
-            </Field>
+            <TextField
+              label="Item Name"
+              placeholder="Enter item name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              disabled={isAdding}
+              autoFocus={!productFound}
+              required
+              fullWidth
+            />
 
-            <Field label="Details (optional)">
-              <Input
-                placeholder="e.g., 500g, 2 pack, Brand name"
-                value={details}
-                onChange={(e: { target: { value: string } }) => setDetails(e.target.value)}
-                disabled={isAdding}
-              />
-            </Field>
+            <TextField
+              label="Details (optional)"
+              placeholder="e.g., 500g, 2 pack, Brand name"
+              value={details}
+              onChange={(e) => setDetails(e.target.value)}
+              disabled={isAdding}
+              fullWidth
+            />
 
-            <Field label="Category">
-              <SelectRoot
-                collection={categoryCollection}
-                value={category}
-                onValueChange={(e) => setCategory(e.value)}
-                disabled={isAdding}
-              >
-                <SelectTrigger clearable>
-                  <SelectValueText placeholder="Select category" />
-                </SelectTrigger>
-                <SelectContent>
-                  {categoryCollection.items.map((cat) => (
-                    <SelectItem key={cat.value} item={cat}>
-                      {cat.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </SelectRoot>
-            </Field>
-          </VStack>
+            <TextField
+              select
+              label="Category"
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              disabled={isAdding}
+              fullWidth
+            >
+              <MenuItem value="">No category</MenuItem>
+              {categories.map((value) => (
+                <MenuItem key={value} value={value}>
+                  {value}
+                </MenuItem>
+              ))}
+            </TextField>
+          </Stack>
         </DialogBody>
 
         <DialogFooter>
-          <HStack gap={2} width="100%" justifyContent="space-between">
-            <Button variant="outline" onClick={onScanAnother} disabled={isAdding}>
+          <Stack
+            direction="row"
+            sx={{ width: '100%', justifyContent: 'space-between', alignItems: 'center' }}
+          >
+            <Button variant="outlined" onClick={onScanAnother} disabled={isAdding}>
               <DocumentScanner />
               Scan Another
             </Button>
-            <HStack gap={2}>
-              <Button variant="ghost" onClick={onClose} disabled={isAdding}>
+            <Stack direction="row" spacing={1}>
+              <Button variant="text" onClick={onClose} disabled={isAdding}>
                 Cancel
               </Button>
               <Button
-                colorPalette="appPrimary"
                 onClick={handleAdd}
                 disabled={isAdding || !name.trim()}
                 loading={isAdding}
               >
                 Add to List
               </Button>
-            </HStack>
-          </HStack>
+            </Stack>
+          </Stack>
         </DialogFooter>
       </DialogContent>
     </DialogRoot>

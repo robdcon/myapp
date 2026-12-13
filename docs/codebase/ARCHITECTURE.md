@@ -53,7 +53,7 @@ Browser Request
 | Context injection            | `graphql/context.ts` → all resolvers             | Pass Auth0 session user into every resolver without repeated `auth0.getSession()` calls |
 | pg Pool singleton            | `src/shared/lib/db/db.ts`                        | Avoid connection exhaustion — one pool shared across all server requests                |
 | Fixed-position modal         | `src/features/create-item/ui/CreateItemForm.tsx` | Prevents modal scrolling away with page content                                         |
-| `toaster.create()`           | Feature UI files                                 | Chakra UI v3 toast API — replaces deprecated `useToast()`                               |
+| `toaster.create()`           | Feature UI files                                 | Shared notification API backed by MUI Snackbar and Alert                                |
 | `ConfirmDialog` component    | Feature UI files                                 | Replaces `window.confirm()` for accessible, theme-consistent confirmations              |
 
 ### 5) Known Architectural Risks

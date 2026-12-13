@@ -1,6 +1,7 @@
 'use client';
 
-import { Button, HStack } from '@/components/ui/mui-compat';
+import Button from '@mui/material/Button';
+import Stack from '@mui/material/Stack';
 import type { BulkItemActionsProps } from '../model/types';
 
 export function BulkItemActions({
@@ -14,17 +15,17 @@ export function BulkItemActions({
   }
 
   return (
-    <HStack gap={2}>
+    <Stack direction="row" spacing={2}>
       {hasUncheckedItems && (
-        <Button onClick={onCheckAll} colorPalette="emeraldDepths" size="sm" variant="outline">
+        <Button onClick={onCheckAll} color="success" size="small" variant="outlined">
           Check All
         </Button>
       )}
       {hasCheckedItems && (
-        <Button onClick={onUncheckAll} colorPalette="tropicalTeal" size="sm" variant="outline">
+        <Button onClick={onUncheckAll} color="primary" size="small" variant="outlined">
           Reset Checks
         </Button>
       )}
-    </HStack>
+    </Stack>
   );
 }

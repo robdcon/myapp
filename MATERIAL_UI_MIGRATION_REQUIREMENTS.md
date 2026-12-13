@@ -2,13 +2,15 @@
 
 ## Overview
 
-Replace Chakra UI v3 with Material UI as the application's single design system.
+Use Material UI as the application's single design system.
 The migration will be incremental, preserve existing behavior, and finish with no
-Chakra UI imports or dependencies.
+references to the retired system or its packages.
 
 ## Scope
 
 - Every UI surface and component.
+- All tracked repository references to the retired component system, including
+  source, configuration, comments, and documentation.
 - Board lists and board detail views.
 - Item creation and editing.
 - Board sharing, categories, calendar, and barcode flows.
@@ -18,10 +20,10 @@ Chakra UI imports or dependencies.
 ## Task Breakdown
 
 - [ ] Capture desktop and mobile visual baselines for core routes and dialogs.
-- [ ] Inventory all Chakra imports and legacy UI wrappers.
+- [ ] Inventory all retired-system imports and UI wrappers.
 - [ ] Add compatible Material UI packages and App Router cache integration.
 - [ ] Add a MUI theme using the existing turquoise palette.
-- [ ] Replace `next-themes` with MUI CSS variables and built-in color scheme switching.
+- [ ] Use MUI CSS variables and built-in color scheme switching.
 - [ ] Migrate shared primitives:
   - [ ] Button and icon controls
   - [ ] Text fields and form fields
@@ -34,11 +36,11 @@ Chakra UI imports or dependencies.
 - [ ] Migrate the board detail experience.
 - [ ] Migrate dialogs, forms, and bulk actions.
 - [ ] Migrate calendar and barcode integrations.
-- [ ] Replace `react-icons` usage with `@mui/icons-material`.
-- [ ] Remove Chakra theme, provider, wrappers, and unused design-token/MCP plumbing.
+- [ ] Use `@mui/icons-material` throughout.
+- [ ] Remove retired-system theme/provider/wrappers and unused design-token/MCP plumbing.
 - [ ] Add focused interaction tests for migrated key flows.
 - [ ] Run build, tests, desktop QA, and mobile QA.
-- [ ] Verify no Chakra imports or packages remain.
+- [ ] Verify no retired component-system references or packages remain in tracked files.
 
 ## Approved Decisions
 
@@ -50,8 +52,8 @@ Chakra UI imports or dependencies.
 - Pilot: shared primitives first.
 - Theme modes: preserve light and dark switching.
 - Styling: MUI theme plus `sx`, with `styled()` for reusable variants.
-- Icons: `@mui/icons-material`; remove `react-icons`.
-- Coexistence: temporary compatibility provider/wrappers may be used during incremental migration.
+- Icons: `@mui/icons-material`.
+- Coexistence: temporary provider/wrappers may be used during incremental migration.
 - Critical flows: boards, items, sharing, categories, calendar, and barcode.
 - Migration order: primitives, home, board detail, dialogs/forms, integrations.
 - Provider: MUI `CssVarsProvider` and built-in mode switching.
@@ -59,6 +61,15 @@ Chakra UI imports or dependencies.
 - QA: automated key-flow tests plus manual desktop/mobile smoke tests.
 - Scope creep: small UX improvements may be made when directly tied to migration,
   but behavior and layout intent should otherwise be preserved.
+
+## Questions to Answer Before Implementation
+
+- Migration scope and approach: approved by the user; replace the legacy system
+  throughout the entire codebase, incrementally, using the existing Material UI
+  foundation and preserving application behavior.
+- Reference cleanup: remove references from all tracked files, including
+  documentation and comments.
+- Remaining blocking questions: none.
 
 ## Data Model
 
@@ -101,14 +112,15 @@ Chakra UI imports or dependencies.
 - Shared and public board flows must retain their existing permissions.
 - Barcode and calendar flows must be tested for unavailable-device/API conditions.
 - Responsive layouts must remain usable for long titles, large item lists, and mobile keyboards.
-- A migrated feature must not leave both Chakra and MUI providers/imports in the final state.
+- A migrated feature must not leave multiple design-system providers/imports in the final state.
 
 ## Acceptance Criteria
 
 - Production build passes.
 - Key automated interaction tests pass.
 - Manual desktop and mobile smoke tests pass.
-- No Chakra UI imports or dependencies remain.
-- No `next-themes` dependency remains if MUI color scheme switching replaces it.
+- No references to the retired component system or its dependencies remain in
+  tracked repository files.
+- MUI color-scheme switching replaces the previous theme-mode dependency.
 - Existing data contracts and user behavior remain unchanged.
 - Visual differences are limited to approved MUI conventions or migration-tied UX fixes.

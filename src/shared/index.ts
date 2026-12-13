@@ -29,4 +29,3 @@ export { UserRole } from './types/common';
 
 // Hooks
 export { useDebounce } from './hooks/useDebounce';
-// Note: useMCP is server-only (uses child_process) — import directly from '@/src/shared/hooks/useMCP'
